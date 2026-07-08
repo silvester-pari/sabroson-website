@@ -201,6 +201,31 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
           </button>
         </div>
 
+        <!-- BANDSINTOWN -->
+        <div class="link-card-wrapper">
+          <a 
+            href="https://www.bandsintown.com/a/15531328-sabroson" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            class="link-card bandsintown-card"
+            data-umami-event="links-bandsintown"
+            data-url="https://www.bandsintown.com/a/15531328-sabroson"
+          >
+            <div class="icon-wrap">
+              <!-- Custom Ticket/Concert SVG -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15.58,16.8L12,14.5L8.42,16.8L9.4,12.7L6.2,10L10.4,9.7L12,5.8L13.6,9.7L17.8,10L14.6,12.7L15.58,16.8M22,12C22,10.9 21.1,10 20,10A2,2 0 0,1 18,8A2,2 0 0,1 16,6C16,4.9 15.1,4 14,4H10C8.9,4 8,4.9 8,6A2,2 0 0,1 6,8A2,2 0 0,1 4,10C2.9,10 2,10.9 2,12C2,13.1 2.9,14 4,14A2,2 0 0,1 6,16A2,2 0 0,1 8,18C8,19.1 8.9,20 10,20H14C15.1,20 16,19.1 16,18A2,2 0 0,1 18,16A2,2 0 0,1 20,14C21.1,14 22,13.1 22,12Z"/></svg>
+            </div>
+            <div class="card-text">
+              <span class="card-title">BANDSINTOWN</span>
+              <span class="card-subtitle">Live-Termine & Tickets</span>
+            </div>
+          </a>
+          <button class="card-copy-btn" title="Link kopieren" aria-label="Link kopieren" data-copy-url="https://www.bandsintown.com/a/15531328-sabroson">
+            <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"/></svg>
+            <svg class="check-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
+          </button>
+        </div>
+
         <!-- CONTACT -->
         <div class="link-card-wrapper">
           <a 
@@ -764,6 +789,7 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
   }
 
   /* Set color matching parent link cards since button is a sibling */
+  .bandsintown-card + .card-copy-btn,
   .instagram-card + .card-copy-btn,
   .youtube-card + .card-copy-btn,
   .facebook-card + .card-copy-btn,
@@ -776,6 +802,7 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
     color: var(--ink-black);
   }
 
+  .bandsintown-card + .card-copy-btn:hover,
   .instagram-card + .card-copy-btn:hover,
   .youtube-card + .card-copy-btn:hover,
   .facebook-card + .card-copy-btn:hover,
@@ -848,6 +875,16 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
     background-color: var(--sun-yellow);
     transform: rotate(0.4deg);
   }
+
+  /* BANDSINTOWN */
+  .bandsintown-card {
+    background-color: #00b4b6; /* Official Bandsintown Vivid Teal */
+    color: var(--paper-white);
+    transform: rotate(-0.2deg);
+  }
+  .bandsintown-card .card-subtitle { color: var(--sun-yellow); }
+  .bandsintown-card .icon-wrap { background-color: #1A1A1B; border-color: var(--ink-black); }
+  .bandsintown-card .icon-wrap svg { fill: #00b4b6; }
 
   /* INSTAGRAM */
   .instagram-card {
