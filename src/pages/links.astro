@@ -1,0 +1,1083 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+
+// Customize this link once you have your production Stripe payment link!
+const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
+---
+
+<html lang="de">
+  <head>
+    <BaseHead title="¡SABROSON! | Links" />
+    <style is:global>
+      :root {
+        --sun-yellow: #FFD700;
+        --sunset-orange: #F58220;
+        --deep-terracotta: #D9531E;
+        --jungle-green: #008B45;
+        --muted-teal: #20808D;
+        --paper-white: #F2F2E2;
+        --ink-black: #1A1A1B;
+
+        --font-display: "Permanent Marker", cursive;
+        --font-headings: "Bebas Neue", Impact, sans-serif;
+        --font-body: "Roboto Condensed", Montserrat, sans-serif;
+        --font-accent: "Permanent Marker", cursive;
+
+        --border-width: 4px;
+        --shadow-offset: 8px;
+        --shadow-offset-mobile: 6px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: var(--paper-white);
+        color: var(--ink-black);
+        font-family: var(--font-body);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1.5rem 1rem 3rem 1rem;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* Global Noise Texture */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.05;
+        pointer-events: none;
+        z-index: 9999;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      }
+    </style>
+  </head>
+  <body>
+    <main class="links-container">
+      
+      <!-- Profile Header -->
+      <header class="profile-header">
+        <div class="logo-wrapper">
+          <!-- Using the high-resolution, square WebP logo -->
+          <img src="/img/logo_square.webp" alt="¡SABROSON! Logo" class="profile-logo" />
+        </div>
+        <h1 class="profile-title">¡SABROSON!</h1>
+        <p class="profile-tagline">Tropen, Tanz & tiefe Töne</p>
+      </header>
+
+      <!-- Links List -->
+      <div class="links-list">
+        
+        <!-- TODO: Set up Stripe donation link and uncomment this block when ready!
+        <div class="link-card-wrapper">
+          <a 
+            href={stripeDonationUrl}
+            target="_blank" 
+            rel="noopener noreferrer" 
+            class="link-card donate-card"
+            data-umami-event="links-stripe"
+            data-url={stripeDonationUrl}
+          >
+            <div class="icon-wrap">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5C2,5.41 4.42,3 7.5,3C9.24,3 10.91,3.81 12,5.08C13.09,3.81 14.76,3 16.5,3C19.58,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.03L12,21.35Z"/></svg>
+            </div>
+            <div class="card-text">
+              <span class="card-title">SCHMEISS WAS IN DEN HUT! 🎩</span>
+              <span class="card-subtitle">virtuelles hutgeld</span>
+            </div>
+          </a>
+          <button class="card-copy-btn" title="Link kopieren" aria-label="Link kopieren" data-copy-url={stripeDonationUrl}>
+            <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"/></svg>
+            <svg class="check-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
+          </button>
+        </div>
+        -->
+
+        <!-- MAIN WEBSITE -->
+        <div class="link-card-wrapper">
+          <a 
+            href="/" 
+            class="link-card website-card"
+            data-umami-event="links-website"
+            data-url="/"
+          >
+            <div class="icon-wrap">
+              <!-- Custom Globe SVG -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.9,17.39C17.64,16.59 16.89,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.77 20,8.64 20,12C20,14.08 19.2,15.97 17.9,17.39M11,19.93C7.05,19.44 4,16.07 4,12C4,10.22 4.65,8.59 5.74,7.32L10,11.58V12A3,3 0 0,0 13,15H14V17A1,1 0 0,0 15,18H16C16,18.6 15.76,19.14 15.39,19.54C14.03,20 12.56,20.07 11,19.93M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/></svg>
+            </div>
+            <div class="card-text">
+              <span class="card-title">UNSERE WEBSITE</span>
+              <span class="card-subtitle">Termine, Musik & Infos</span>
+            </div>
+          </a>
+          <button class="card-copy-btn" title="Link kopieren" aria-label="Link kopieren" data-copy-url="https://sabroson.at/">
+            <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"/></svg>
+            <svg class="check-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
+          </button>
+        </div>
+
+        <!-- INSTAGRAM -->
+        <div class="link-card-wrapper">
+          <a 
+            href="https://www.instagram.com/sabroson_linz/" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            class="link-card instagram-card"
+            data-umami-event="links-instagram"
+            data-url="https://www.instagram.com/sabroson_linz/"
+          >
+            <div class="icon-wrap">
+              <!-- Official Instagram SVG Brand Icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.8,2H16.2C19.4,2 22,4.6 22,7.8V16.2A5.8,5.8 0 0,1 16.2,22H7.8C4.6,22 2,19.4 2,16.2V7.8A5.8,5.8 0 0,1 7.8,2M7.6,4A3.6,3.6 0 0,0 4,7.6V16.4C4,18.39 5.61,20 7.6,20H16.4A3.6,3.6 0 0,0 20,16.4V7.6C20,5.61 18.39,4 16.4,4H7.6M17.25,5.5A1.25,1.25 0 0,1 18.5,6.75A1.25,1.25 0 0,1 17.25,8A1.25,1.25 0 0,1 16,6.75A1.25,1.25 0 0,1 17.25,5.5M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z"/></svg>
+            </div>
+            <div class="card-text">
+              <span class="card-title">INSTAGRAM</span>
+              <span class="card-subtitle">@sabroson_linz</span>
+            </div>
+          </a>
+          <button class="card-copy-btn" title="Link kopieren" aria-label="Link kopieren" data-copy-url="https://www.instagram.com/sabroson_linz/">
+            <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"/></svg>
+            <svg class="check-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
+          </button>
+        </div>
+
+        <!-- YOUTUBE -->
+        <div class="link-card-wrapper">
+          <a 
+            href="https://www.youtube.com/@Sabroson_Linz" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            class="link-card youtube-card"
+            data-umami-event="links-youtube"
+            data-url="https://www.youtube.com/@Sabroson_Linz"
+          >
+            <div class="icon-wrap">
+              <!-- Official YouTube SVG Brand Icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10,15L15.19,12L10,9V15M21.56,7.17C21.69,7.64 21.78,8.27 21.84,9.07C21.91,9.87 21.94,10.56 21.94,11.16L22,12C22,14.19 21.84,15.8 21.56,16.83C21.31,17.73 20.73,18.31 19.83,18.56C19.36,18.69 18.5,18.78 17.18,18.84C15.88,18.91 14.69,18.94 13.59,18.94L12,19C7.81,19 5.2,18.84 4.17,18.56C3.27,18.31 2.69,17.73 2.44,16.83C2.31,16.36 2.22,15.73 2.16,14.93C2.09,14.13 2.06,13.44 2.06,12.84L2,12C2,9.81 2.16,8.2 2.44,7.17C2.69,6.27 3.27,5.69 4.17,5.44C4.64,5.31 5.5,5.22 6.82,5.16C8.12,5.09 9.31,5.06 10.41,5.06L12,5C16.19,5 18.8,5.16 19.83,5.44C20.73,5.69 21.31,6.27 21.56,7.17Z"/></svg>
+            </div>
+            <div class="card-text">
+              <span class="card-title">YOUTUBE</span>
+              <span class="card-subtitle">Videos & Live-Konzerte</span>
+            </div>
+          </a>
+          <button class="card-copy-btn" title="Link kopieren" aria-label="Link kopieren" data-copy-url="https://www.youtube.com/@Sabroson_Linz">
+            <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"/></svg>
+            <svg class="check-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
+          </button>
+        </div>
+
+        <!-- FACEBOOK -->
+        <div class="link-card-wrapper">
+          <a 
+            href="https://www.facebook.com/profile.php?id=61554556408048" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            class="link-card facebook-card"
+            data-umami-event="links-facebook"
+            data-url="https://www.facebook.com/profile.php?id=61554556408048"
+          >
+            <div class="icon-wrap">
+              <!-- Official Facebook SVG Brand Icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2.04C6.5 2.04 2 6.53 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V12.06H10.44V9.85C10.44 7.34 11.93 5.96 14.22 5.96C15.31 5.96 16.45 6.15 16.45 6.15V8.62H15.19C13.95 8.62 13.56 9.39 13.56 10.18V12.06H16.34L15.89 14.96H13.56V21.96A10 10 0 0 0 22 12.06C22 6.53 17.5 2.04 12 2.04Z"/></svg>
+            </div>
+            <div class="card-text">
+              <span class="card-title">FACEBOOK</span>
+              <span class="card-subtitle">Aktuelle News & Community</span>
+            </div>
+          </a>
+          <button class="card-copy-btn" title="Link kopieren" aria-label="Link kopieren" data-copy-url="https://www.facebook.com/profile.php?id=61554556408048">
+            <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"/></svg>
+            <svg class="check-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
+          </button>
+        </div>
+
+        <!-- CONTACT -->
+        <div class="link-card-wrapper">
+          <a 
+            href="#" 
+            class="link-card contact-card email-safe"
+            data-umami-event="links-contact"
+            data-u="aloh"
+            data-d="ta.nosorbas"
+          >
+            <div class="icon-wrap">
+              <!-- Custom Envelope SVG -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22,6C22,4.9 21.1,4 20,4H4C2.9,4 2,4.9 2,6V18C2,19.1 2.9,20 4,20H20C21.1,20 22,19.1 22,18V6M20,6L12,11L4,6H20M20,18H4V8L12,13L20,8V18Z"/></svg>
+            </div>
+            <div class="card-text">
+              <span class="card-title">ANFRAGEN & BOOKING</span>
+              <span class="card-subtitle e-mail" data-u="aloh" data-d="ta.nosorbas">hola@sabroson.at</span>
+            </div>
+          </a>
+          <button class="card-copy-btn" id="contact-copy-btn" title="Link kopieren" aria-label="Link kopieren" data-copy-url="">
+            <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"/></svg>
+            <svg class="check-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Share Button at the very end of links (before modal and footer) -->
+      <button 
+        id="share-page-btn" 
+        class="share-page-btn" 
+        data-umami-event="links-share-page"
+        aria-label="Seite teilen oder QR-Code anzeigen"
+      >
+        <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.13,18.77 15.13,19A3,3 0 0,0 18.13,22A3,3 0 0,0 21.13,19A3,3 0 0,0 18,16.08Z"/></svg>
+        TEILEN
+      </button>
+
+      <!-- Share Overlay Modal (Hidden by Default) -->
+      <dialog id="share-modal" class="share-modal">
+        <div class="modal-content">
+          <button class="modal-close-btn" id="modal-close-btn" aria-label="Schließen">✖</button>
+          
+          <h2 class="modal-title">SABROSON TEILEN</h2>
+          
+          <!-- Polaroid QR Code Card -->
+          <div class="share-polaroid">
+            <div class="polaroid-inner">
+              <div class="qr-container">
+                <img 
+                  id="qr-image" 
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://sabroson.at/links&color=1a1a1b&bgcolor=f2f2e2" 
+                  alt="QR Code zum Teilen" 
+                  class="qr-code-img"
+                />
+              </div>
+              <span class="polaroid-caption">ZEIG MICH DEINEN FREUNDEN! 🎺</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <!-- Big Link Copy Button inside modal -->
+            <button 
+              id="modal-copy-link-btn" 
+              class="modal-btn copy-link-btn"
+              data-umami-event="links-modal-copy"
+            >
+              <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"/></svg>
+              <span id="modal-copy-text">LINK KOPIEREN</span>
+            </button>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- Global Copy Toast Notification -->
+      <div id="copy-toast" class="copy-toast hidden">Link kopiert! ✔</div>
+
+      <!-- Minimal Footer -->
+      <footer class="links-footer">
+        <p>© 2026 ¡SABROSON! | <a href="/impressum" data-umami-event="links-impressum">Impressum</a></p>
+      </footer>
+
+    </main>
+  </body>
+</html>
+
+<script>
+  // DOM Elements
+  const sharePageBtn = document.getElementById('share-page-btn');
+  const shareModal = document.getElementById('share-modal') as HTMLDialogElement;
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+  const modalCopyLinkBtn = document.getElementById('modal-copy-link-btn');
+  const modalCopyText = document.getElementById('modal-copy-text');
+  const qrImage = document.getElementById('qr-image') as HTMLImageElement;
+  const copyToast = document.getElementById('copy-toast');
+  const individualCopyBtns = document.querySelectorAll('.card-copy-btn');
+
+  // Get current page URL
+  const currentUrl = window.location.href;
+
+  // Email Obfuscation Decoder (Matches main page structure)
+  const reverse = (s: string) => s.split('').reverse().join('');
+  const emailSafeLink = document.querySelector('.email-safe') as HTMLAnchorElement;
+  const emailSpan = document.querySelector('.e-mail') as HTMLSpanElement;
+  const contactCopyBtn = document.getElementById('contact-copy-btn') as HTMLButtonElement;
+
+  const revealEmail = () => {
+    if (emailSafeLink) {
+      const u = reverse(emailSafeLink.dataset.u || '');
+      const d = reverse(emailSafeLink.dataset.d || '');
+      const email = `${u}@${d}`;
+      
+      emailSafeLink.href = `mailto:${email}`;
+      emailSafeLink.setAttribute('data-url', `mailto:${email}`);
+      
+      if (emailSpan) {
+        emailSpan.textContent = email;
+      }
+      if (contactCopyBtn) {
+        contactCopyBtn.setAttribute('data-copy-url', `mailto:${email}`);
+      }
+    }
+  };
+
+  if (emailSafeLink) {
+    emailSafeLink.addEventListener('mouseover', revealEmail, { once: true });
+    emailSafeLink.addEventListener('touchstart', revealEmail, { once: true });
+    emailSafeLink.addEventListener('focus', revealEmail, { once: true });
+    // Reveal on script load so it is responsive/copyable immediately
+    revealEmail();
+  }
+
+  // Re-generate QR Code dynamically to point to the correct live URL
+  try {
+    if (qrImage) {
+      qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(currentUrl)}&color=1a1a1b&bgcolor=f2f2e2`;
+    }
+  } catch (e) {
+    console.error("Could not dynamic-generate QR code:", e);
+  }
+
+  // Toast notifier
+  function showToast(message = "Kopiert!") {
+    if (copyToast) {
+      copyToast.textContent = message;
+      copyToast.classList.remove('hidden');
+      copyToast.classList.add('visible');
+      setTimeout(() => {
+        copyToast.classList.remove('visible');
+        setTimeout(() => copyToast.classList.add('hidden'), 300);
+      }, 2000);
+    }
+  }
+
+  // Copy to clipboard helper
+  async function copyTextToClipboard(text: string) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } else {
+        // Fallback for older devices/HTTP
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";  // Avoid scrolling to bottom
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textArea);
+        return successful;
+      }
+    } catch (err) {
+      console.error("Failed to copy link:", err);
+      return false;
+    }
+  }
+
+  // Handle Main Share Button
+  if (sharePageBtn && shareModal) {
+    sharePageBtn.addEventListener('click', async () => {
+      // Use Web Share API if supported natively on mobile
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: '¡SABROSON! Links & Support',
+            text: 'Tropen, Tanz & tiefe Töne - Finde alle Links zu ¡SABROSON!',
+            url: currentUrl,
+          });
+          return; // Shared successfully via system
+        } catch (err) {
+          // If cancelled or failed, fall back to opening the modal
+          console.log("Web Share API dismissed, opening modal...", err);
+        }
+      }
+      
+      // Fallback: Open beautiful neo-brutalist modal
+      shareModal.showModal();
+    });
+  }
+
+  // Close Modal
+  if (modalCloseBtn && shareModal) {
+    modalCloseBtn.addEventListener('click', () => {
+      shareModal.close();
+    });
+    // Close modal when clicking on the backdrop
+    shareModal.addEventListener('click', (e) => {
+      if (e.target === shareModal) {
+        shareModal.close();
+      }
+    });
+  }
+
+  // Copy Main Link inside Modal
+  if (modalCopyLinkBtn && modalCopyText) {
+    modalCopyLinkBtn.addEventListener('click', async () => {
+      const success = await copyTextToClipboard(currentUrl);
+      if (success) {
+        modalCopyText.textContent = "KOPIERT! ✔";
+        modalCopyLinkBtn.classList.add('success-flash');
+        showToast("Seiten-Link kopiert!");
+        setTimeout(() => {
+          modalCopyText.textContent = "LINK KOPIEREN";
+          modalCopyLinkBtn.classList.remove('success-flash');
+        }, 1500);
+      }
+    });
+  }
+
+  // Individual link share/copy buttons inside cards
+  individualCopyBtns.forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation(); // Crucial: Prevents the anchor link from navigating!
+
+      const copyBtn = btn as HTMLButtonElement;
+      const copyIcon = copyBtn.querySelector('.copy-icon');
+      const checkIcon = copyBtn.querySelector('.check-icon');
+      let urlToCopy = copyBtn.getAttribute('data-copy-url') || '';
+
+      // Resolve relative home path to absolute
+      if (urlToCopy === '/') {
+        urlToCopy = window.location.origin + '/';
+      }
+
+      if (urlToCopy) {
+        const success = await copyTextToClipboard(urlToCopy);
+        if (success) {
+          showToast("Link in Zwischenablage!");
+          
+          // Toggle icons temporarily
+          if (copyIcon && checkIcon) {
+            copyIcon.classList.add('hidden');
+            checkIcon.classList.remove('hidden');
+            copyBtn.classList.add('copied');
+            
+            setTimeout(() => {
+              copyIcon.classList.remove('hidden');
+              checkIcon.classList.add('hidden');
+              copyBtn.classList.remove('copied');
+            }, 2000);
+          }
+        }
+      }
+    });
+  });
+</script>
+
+<style>
+  .links-container {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  /* Profile Header styles */
+  .profile-header {
+    text-align: center;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .logo-wrapper {
+    width: 170px;
+    height: 170px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform: rotate(-2deg);
+    animation: energetic-vibe 5s infinite ease-in-out;
+    margin-bottom: 0.25rem;
+    border: var(--border-width) solid var(--ink-black);
+    box-shadow: 6px 6px 0px var(--sunset-orange);
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: var(--ink-black);
+  }
+
+  @keyframes energetic-vibe {
+    0%, 100% {
+      transform: scale(1) rotate(-2deg);
+    }
+    50% {
+      transform: scale(1.05) rotate(2deg);
+    }
+  }
+
+  .profile-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    filter: none !important;
+    border-radius: 50%;
+  }
+
+  .profile-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 9vw, 3.8rem);
+    text-transform: uppercase;
+    color: var(--ink-black);
+    line-height: 1;
+    margin-top: 0.25rem;
+    text-shadow: 2px 2px 0px var(--sun-yellow);
+  }
+
+  .profile-tagline {
+    font-family: var(--font-body);
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: var(--muted-teal);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    max-width: 90%;
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Share Page Button */
+  .share-page-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--sun-yellow);
+    border: 3px solid var(--ink-black);
+    font-family: var(--font-headings);
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0px var(--ink-black);
+    transition: transform 0.1s, box-shadow 0.1s;
+    font-weight: bold;
+    margin-top: 0.25rem;
+  }
+
+  .share-page-btn:hover {
+    background-color: var(--sunset-orange);
+  }
+
+  .share-page-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0px var(--ink-black);
+  }
+
+  .btn-icon {
+    width: 20px;
+    height: 20px;
+    fill: var(--ink-black);
+  }
+
+  /* Links list */
+  .links-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin-top: 0.5rem;
+  }
+
+  /* Wrapper to house both the full link button and the small share/copy button */
+  .link-card-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: stretch;
+  }
+
+  /* Core Link Card Styles (Neo-Brutalist) */
+  .link-card {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    padding: 14px 18px;
+    border: var(--border-width) solid var(--ink-black);
+    box-shadow: var(--shadow-offset-mobile) var(--shadow-offset-mobile) 0px var(--ink-black);
+    text-decoration: none;
+    color: var(--ink-black);
+    transition: transform 0.1s, box-shadow 0.1s;
+    position: relative;
+    overflow: hidden;
+    touch-action: manipulation;
+    /* Leave room for the copy icon on the right */
+    padding-right: 64px;
+  }
+
+  .link-card:active {
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0px var(--ink-black);
+  }
+
+  /* Mirror the card active state translation on the wrapper to keep them lined up */
+  .link-card-wrapper:has(.link-card:active) .card-copy-btn {
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0px var(--ink-black);
+  }
+
+  /* Custom high-quality vector icon wrap */
+  .icon-wrap {
+    margin-right: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    background-color: var(--paper-white);
+    border: 3px solid var(--ink-black);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .icon-wrap svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--ink-black);
+  }
+
+  .card-text {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  .card-title {
+    font-family: var(--font-headings);
+    font-size: 1.45rem;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: 0.5px;
+  }
+
+  .card-subtitle {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: bold;
+    opacity: 0.85;
+    text-transform: uppercase;
+    margin-top: 3px;
+    letter-spacing: 0.3px;
+  }
+
+  /* Small Copy button on each link */
+  .card-copy-btn {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 52px;
+    background-color: var(--paper-white);
+    border: var(--border-width) solid var(--ink-black);
+    border-left: none;
+    box-shadow: var(--shadow-offset-mobile) var(--shadow-offset-mobile) 0px var(--ink-black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
+    touch-action: manipulation;
+    z-index: 2; /* Sits cleanly above card */
+  }
+
+  .card-copy-btn:hover {
+    background-color: var(--sun-yellow);
+  }
+
+  .card-copy-btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0px var(--ink-black);
+  }
+
+  /* Make sure the card itself translates together if button is clicked */
+  .link-card-wrapper:has(.card-copy-btn:active) .link-card {
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0px var(--ink-black);
+  }
+
+  .card-copy-btn.copied {
+    background-color: var(--jungle-green) !important;
+  }
+
+  .card-copy-btn.copied svg {
+    fill: var(--paper-white) !important;
+  }
+
+  .copy-icon, .check-icon {
+    width: 22px;
+    height: 22px;
+    fill: var(--ink-black);
+    transition: transform 0.1s;
+  }
+
+  .card-copy-btn:hover .copy-icon {
+    transform: scale(1.1);
+  }
+
+  /* Color variations */
+  
+  /* DONATE BUTTON: Featured Orange/Terracotta */
+  .donate-card {
+    background-color: var(--sunset-orange);
+    transform: rotate(-0.5deg);
+    animation: donate-subtle-pulse 3.5s infinite ease-in-out;
+  }
+  
+  .link-card-wrapper:nth-child(1) .card-copy-btn {
+    transform: rotate(-0.5deg);
+  }
+
+  .donate-card .card-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--paper-white);
+    text-shadow: 2px 2px 0px var(--ink-black);
+  }
+  .donate-card .card-subtitle {
+    color: var(--sun-yellow);
+    font-size: 0.9rem;
+  }
+  .donate-card .icon-wrap {
+    background-color: var(--sun-yellow);
+    animation: pulse-icon 2s infinite ease-in-out;
+  }
+
+  @keyframes donate-subtle-pulse {
+    0%, 100% {
+      transform: scale(1) rotate(-0.5deg);
+    }
+    50% {
+      transform: scale(1.01) rotate(0.3deg);
+    }
+  }
+
+  @keyframes pulse-icon {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  /* WEBSITE */
+  .website-card {
+    background-color: var(--sun-yellow);
+    transform: rotate(0.4deg);
+  }
+  .link-card-wrapper:nth-child(2) .card-copy-btn {
+    transform: rotate(0.4deg);
+  }
+
+  /* INSTAGRAM */
+  .instagram-card {
+    background-color: var(--muted-teal);
+    color: var(--paper-white);
+    transform: rotate(-0.3deg);
+  }
+  .link-card-wrapper:nth-child(3) .card-copy-btn {
+    transform: rotate(-0.3deg);
+  }
+  .instagram-card .card-subtitle { color: var(--sun-yellow); }
+  .instagram-card .icon-wrap { background-color: #E1306C; border-color: var(--ink-black); }
+  .instagram-card .icon-wrap svg { fill: var(--paper-white); }
+
+  /* YOUTUBE */
+  .youtube-card {
+    background-color: var(--deep-terracotta);
+    color: var(--paper-white);
+    transform: rotate(0.3deg);
+  }
+  .link-card-wrapper:nth-child(4) .card-copy-btn {
+    transform: rotate(0.3deg);
+  }
+  .youtube-card .card-subtitle { color: var(--sun-yellow); }
+  .youtube-card .icon-wrap { background-color: #FF0000; border-color: var(--ink-black); }
+  .youtube-card .icon-wrap svg { fill: var(--paper-white); }
+
+  /* FACEBOOK */
+  .facebook-card {
+    background-color: #3b5998;
+    color: var(--paper-white);
+    transform: rotate(-0.4deg);
+  }
+  .link-card-wrapper:nth-child(5) .card-copy-btn {
+    transform: rotate(-0.4deg);
+  }
+  .facebook-card .card-subtitle { color: #8b9dc3; }
+  .facebook-card .icon-wrap { background-color: #1877F2; border-color: var(--ink-black); }
+  .facebook-card .icon-wrap svg { fill: var(--paper-white); }
+
+  /* CONTACT */
+  .contact-card {
+    background-color: var(--jungle-green);
+    color: var(--paper-white);
+    transform: rotate(0.4deg);
+  }
+  .link-card-wrapper:nth-child(6) .card-copy-btn {
+    transform: rotate(0.4deg);
+  }
+  .contact-card .card-subtitle { color: var(--sun-yellow); }
+  .contact-card .icon-wrap { background-color: var(--sun-yellow); }
+
+  /* Dialog / Modal (Beautiful Neo-Brutalist styling) */
+  .share-modal {
+    border: var(--border-width) solid var(--ink-black);
+    background-color: var(--paper-white);
+    padding: 0;
+    max-width: 360px;
+    width: calc(100% - 2rem);
+    margin: auto;
+    box-shadow: 12px 12px 0px var(--ink-black);
+    transform: rotate(0.5deg);
+  }
+
+  .share-modal::backdrop {
+    background-color: rgba(26, 26, 27, 0.85);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-content {
+    padding: 24px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .modal-close-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    background-color: var(--sun-yellow);
+    border: 3px solid var(--ink-black);
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 0px var(--ink-black);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+
+  .modal-close-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px var(--ink-black);
+  }
+
+  .modal-title {
+    font-family: var(--font-headings);
+    font-size: 1.8rem;
+    text-transform: uppercase;
+    color: var(--ink-black);
+    border-bottom: 3px solid var(--ink-black);
+    padding-bottom: 4px;
+    margin-top: 0.5rem;
+  }
+
+  /* Polaroid Share Section */
+  .share-polaroid {
+    width: 100%;
+    max-width: 280px;
+    transform: rotate(-1.5deg);
+  }
+
+  .polaroid-inner {
+    background-color: #ffffff;
+    border: var(--border-width) solid var(--ink-black);
+    box-shadow: 6px 6px 0px var(--ink-black);
+    padding: 16px 16px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .qr-container {
+    width: 100%;
+    aspect-ratio: 1;
+    background-color: var(--paper-white);
+    border: 3px solid var(--ink-black);
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qr-code-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .polaroid-caption {
+    font-family: var(--font-accent);
+    font-size: 1rem;
+    font-weight: bold;
+    color: var(--ink-black);
+    text-align: center;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+  }
+
+  .modal-actions {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .modal-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: var(--sunset-orange);
+    color: var(--paper-white);
+    border: 3px solid var(--ink-black);
+    font-family: var(--font-headings);
+    font-size: 1.2rem;
+    padding: 10px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0px var(--ink-black);
+    transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
+    font-weight: bold;
+  }
+
+  .modal-btn .btn-icon {
+    fill: var(--paper-white);
+  }
+
+  .modal-btn:hover {
+    background-color: var(--sun-yellow);
+    color: var(--ink-black);
+  }
+
+  .modal-btn:hover .btn-icon {
+    fill: var(--ink-black);
+  }
+
+  .modal-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0px var(--ink-black);
+  }
+
+  .success-flash {
+    background-color: var(--jungle-green) !important;
+    color: var(--paper-white) !important;
+  }
+
+  /* Global Toast Alert */
+  .copy-toast {
+    position: fixed;
+    bottom: 2rem;
+    background-color: var(--ink-black);
+    color: var(--paper-white);
+    border: 3px solid var(--paper-white);
+    box-shadow: 4px 4px 0px var(--sunset-orange);
+    font-family: var(--font-headings);
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+    padding: 10px 20px;
+    z-index: 10000;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .copy-toast.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Footer */
+  .links-footer {
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .links-footer p {
+    color: var(--ink-black);
+  }
+
+  .links-footer a {
+    color: var(--deep-terracotta);
+    text-decoration: none;
+    font-weight: bold;
+    border-bottom: 2px solid var(--sun-yellow);
+    transition: all 0.1s;
+  }
+
+  .links-footer a:hover {
+    color: var(--ink-black);
+    background-color: var(--sun-yellow);
+    border-bottom-color: var(--ink-black);
+  }
+
+  /* Helper class to hide elements */
+  .hidden {
+    display: none !important;
+  }
+
+  /* Responsive Adjustments */
+  @media (max-width: 400px) {
+    .links-container {
+      gap: 1.5rem;
+    }
+    
+    .profile-title {
+      font-size: 2.5rem;
+    }
+    
+    .card-title {
+      font-size: 1.25rem;
+    }
+    
+    .donate-card .card-title {
+      font-size: 1.15rem;
+    }
+    
+    .link-card {
+      padding: 12px 14px;
+      padding-right: 56px;
+    }
+    
+    .card-copy-btn {
+      width: 44px;
+    }
+
+    .icon-wrap {
+      width: 32px;
+      height: 32px;
+      margin-right: 0.75rem;
+    }
+
+    .icon-wrap svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+</style>
