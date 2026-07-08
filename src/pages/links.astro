@@ -227,16 +227,27 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
 
       </div>
 
-      <!-- Share Button at the very end of links (before modal and footer) -->
-      <button 
-        id="share-page-btn" 
-        class="share-page-btn" 
-        data-umami-event="links-share-page"
-        aria-label="Seite teilen oder QR-Code anzeigen"
-      >
-        <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.13,18.77 15.13,19A3,3 0 0,0 18.13,22A3,3 0 0,0 21.13,19A3,3 0 0,0 18,16.08Z"/></svg>
-        TEILEN
-      </button>
+      <!-- Footer Action Buttons Group -->
+      <div class="footer-actions">
+        <button 
+          id="share-page-btn" 
+          class="share-page-btn" 
+          data-umami-event="links-share-page"
+          aria-label="Seite teilen"
+        >
+          <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.13,18.77 15.13,19A3,3 0 0,0 18.13,22A3,3 0 0,0 21.13,19A3,3 0 0,0 18,16.08Z"/></svg>
+          TEILEN
+        </button>
+        <button 
+          id="qr-page-btn" 
+          class="qr-page-btn" 
+          data-umami-event="links-qr-modal"
+          aria-label="QR-Code anzeigen"
+        >
+          <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4,4H10V10H4V4M20,4H14V10H20V4M14,20H20V14H14V20M4,20H10V14H4V20M6,6V8H8V6H6M16,6V8H18V6H16M16,16V18H18V16H16M6,16V18H8V16H6M12,12H14V14H12V12M10,10H12V12H10V10M12,10H14V8H12V10M12,14H10V16H12V14M14,12H16V10H14V12M12,14H14V16H12V14M16,14H14V16H16V14M16,12H18V14H16V12M18,10H16V8H18V10M18,12H20V10H18V12M20,12H22V14H20V12M14,18H12V20H14V18M12,20H10V22H12V20M10,18H8V20H10V18M14,20H16V22H14V20M16,18H18V16H16V18M20,16H22V18H20V16"/></svg>
+          QR-CODE
+        </button>
+      </div>
 
       <!-- Share Overlay Modal (Hidden by Default) -->
       <dialog id="share-modal" class="share-modal">
@@ -379,24 +390,33 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
   }
 
   // Handle Main Share Button
-  if (sharePageBtn && shareModal) {
+  if (sharePageBtn) {
     sharePageBtn.addEventListener('click', async () => {
       // Use Web Share API if supported natively on mobile
       if (navigator.share) {
         try {
           await navigator.share({
-            title: '¡SABROSON! Links & Support',
+            title: '¡SABROSON! Links',
             text: 'Tropen, Tanz & tiefe Töne - Finde alle Links zu ¡SABROSON!',
             url: currentUrl,
           });
-          return; // Shared successfully via system
         } catch (err) {
-          // If cancelled or failed, fall back to opening the modal
-          console.log("Web Share API dismissed, opening modal...", err);
+          console.log("Web Share API dismissed:", err);
+        }
+      } else {
+        // Fallback: Copy URL to clipboard on desktop
+        const success = await copyTextToClipboard(currentUrl);
+        if (success) {
+          showToast("Seiten-Link kopiert!");
         }
       }
-      
-      // Fallback: Open beautiful neo-brutalist modal
+    });
+  }
+
+  // Handle QR Code Button
+  const qrPageBtn = document.getElementById('qr-page-btn');
+  if (qrPageBtn && shareModal) {
+    qrPageBtn.addEventListener('click', () => {
       shareModal.showModal();
     });
   }
@@ -439,15 +459,33 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
       const copyBtn = btn as HTMLButtonElement;
       const copyIcon = copyBtn.querySelector('.copy-icon');
       const checkIcon = copyBtn.querySelector('.check-icon');
-      let urlToCopy = copyBtn.getAttribute('data-copy-url') || '';
+      let urlToShare = copyBtn.getAttribute('data-copy-url') || '';
 
       // Resolve relative home path to absolute
-      if (urlToCopy === '/') {
-        urlToCopy = window.location.origin + '/';
+      if (urlToShare === '/') {
+        urlToShare = window.location.origin + '/';
       }
 
-      if (urlToCopy) {
-        const success = await copyTextToClipboard(urlToCopy);
+      if (urlToShare) {
+        // Use Web Share API if supported natively on mobile
+        if (navigator.share) {
+          try {
+            const parentWrapper = copyBtn.closest('.link-card-wrapper');
+            const cardTitleEl = parentWrapper?.querySelector('.card-title');
+            const cardTitle = cardTitleEl?.textContent || '¡SABROSON!';
+
+            await navigator.share({
+              title: cardTitle,
+              url: urlToShare,
+            });
+            return; // Successfully shared natively!
+          } catch (err) {
+            console.log("Web Share API dismissed/failed, falling back to copy...", err);
+          }
+        }
+
+        // Fallback: Copy to clipboard (on desktop)
+        const success = await copyTextToClipboard(urlToShare);
         if (success) {
           showToast("Link in Zwischenablage!");
           
@@ -548,29 +586,53 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
     margin-bottom: 0.5rem;
   }
 
-  /* Share Page Button */
-  .share-page-btn {
+  /* Share Page Buttons Group */
+  .footer-actions {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+
+  .share-page-btn, .qr-page-btn {
+    flex: 1;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    background-color: var(--sun-yellow);
     border: 3px solid var(--ink-black);
     font-family: var(--font-headings);
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     text-transform: uppercase;
-    padding: 8px 18px;
+    padding: 10px 16px;
     cursor: pointer;
     box-shadow: 4px 4px 0px var(--ink-black);
-    transition: transform 0.1s, box-shadow 0.1s;
+    transition: transform 0.1s, box-shadow 0.1s, color 0.1s, background-color 0.1s;
     font-weight: bold;
-    margin-top: 0.25rem;
+  }
+
+  .share-page-btn {
+    background-color: var(--sun-yellow);
+    color: var(--ink-black);
+  }
+
+  .qr-page-btn {
+    background-color: var(--sunset-orange);
+    color: var(--paper-white);
   }
 
   .share-page-btn:hover {
     background-color: var(--sunset-orange);
+    color: var(--paper-white);
   }
 
-  .share-page-btn:active {
+  .qr-page-btn:hover {
+    background-color: var(--sun-yellow);
+    color: var(--ink-black);
+  }
+
+  .share-page-btn:active, .qr-page-btn:active {
     transform: translate(3px, 3px);
     box-shadow: 1px 1px 0px var(--ink-black);
   }
@@ -578,7 +640,7 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
   .btn-icon {
     width: 20px;
     height: 20px;
-    fill: var(--ink-black);
+    fill: currentColor; /* Matches the text color of the button dynamically */
   }
 
   /* Links list */
@@ -672,33 +734,53 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
     letter-spacing: 0.3px;
   }
 
-  /* Small Copy button on each link */
+  /* Small Copy/Share button on each link */
   .card-copy-btn {
     position: absolute;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    width: 52px;
-    background-color: var(--paper-white);
-    border: var(--border-width) solid var(--ink-black);
-    border-left: none;
-    box-shadow: var(--shadow-offset-mobile) var(--shadow-offset-mobile) 0px var(--ink-black);
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
+    transition: transform 0.1s, opacity 0.2s, background-color 0.2s;
     touch-action: manipulation;
     z-index: 2; /* Sits cleanly above card */
   }
 
   .card-copy-btn:hover {
-    background-color: var(--sun-yellow);
+    background-color: rgba(0, 0, 0, 0.08);
+    border-radius: 50%;
   }
 
   .card-copy-btn:active {
-    transform: translate(4px, 4px);
-    box-shadow: 2px 2px 0px var(--ink-black);
+    transform: translateY(-50%) scale(0.9);
+  }
+
+  /* Set color matching parent link cards since button is a sibling */
+  .instagram-card + .card-copy-btn,
+  .youtube-card + .card-copy-btn,
+  .facebook-card + .card-copy-btn,
+  .contact-card + .card-copy-btn {
+    color: var(--paper-white);
+  }
+
+  .website-card + .card-copy-btn,
+  .donate-card + .card-copy-btn {
+    color: var(--ink-black);
+  }
+
+  .instagram-card + .card-copy-btn:hover,
+  .youtube-card + .card-copy-btn:hover,
+  .facebook-card + .card-copy-btn:hover,
+  .contact-card + .card-copy-btn:hover {
+    background-color: rgba(255, 255, 255, 0.15);
   }
 
   /* Make sure the card itself translates together if button is clicked */
@@ -707,18 +789,15 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
     box-shadow: 2px 2px 0px var(--ink-black);
   }
 
-  .card-copy-btn.copied {
-    background-color: var(--jungle-green) !important;
-  }
-
-  .card-copy-btn.copied svg {
-    fill: var(--paper-white) !important;
+  /* Ensure the copy button moves along if the card is active */
+  .link-card-wrapper:has(.link-card:active) .card-copy-btn {
+    transform: translateY(-50%) translate(4px, 4px);
   }
 
   .copy-icon, .check-icon {
     width: 22px;
     height: 22px;
-    fill: var(--ink-black);
+    fill: currentColor; /* Inherits ink-black or paper-white perfectly */
     transition: transform 0.1s;
   }
 
@@ -733,10 +812,6 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
     background-color: var(--sunset-orange);
     transform: rotate(-0.5deg);
     animation: donate-subtle-pulse 3.5s infinite ease-in-out;
-  }
-  
-  .link-card-wrapper:nth-child(1) .card-copy-btn {
-    transform: rotate(-0.5deg);
   }
 
   .donate-card .card-title {
@@ -773,17 +848,11 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
     background-color: var(--sun-yellow);
     transform: rotate(0.4deg);
   }
-  .link-card-wrapper:nth-child(2) .card-copy-btn {
-    transform: rotate(0.4deg);
-  }
 
   /* INSTAGRAM */
   .instagram-card {
     background-color: var(--muted-teal);
     color: var(--paper-white);
-    transform: rotate(-0.3deg);
-  }
-  .link-card-wrapper:nth-child(3) .card-copy-btn {
     transform: rotate(-0.3deg);
   }
   .instagram-card .card-subtitle { color: var(--sun-yellow); }
@@ -796,9 +865,6 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
     color: var(--paper-white);
     transform: rotate(0.3deg);
   }
-  .link-card-wrapper:nth-child(4) .card-copy-btn {
-    transform: rotate(0.3deg);
-  }
   .youtube-card .card-subtitle { color: var(--sun-yellow); }
   .youtube-card .icon-wrap { background-color: #FF0000; border-color: var(--ink-black); }
   .youtube-card .icon-wrap svg { fill: var(--paper-white); }
@@ -809,9 +875,6 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
     color: var(--paper-white);
     transform: rotate(-0.4deg);
   }
-  .link-card-wrapper:nth-child(5) .card-copy-btn {
-    transform: rotate(-0.4deg);
-  }
   .facebook-card .card-subtitle { color: #8b9dc3; }
   .facebook-card .icon-wrap { background-color: #1877F2; border-color: var(--ink-black); }
   .facebook-card .icon-wrap svg { fill: var(--paper-white); }
@@ -820,9 +883,6 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
   .contact-card {
     background-color: var(--jungle-green);
     color: var(--paper-white);
-    transform: rotate(0.4deg);
-  }
-  .link-card-wrapper:nth-child(6) .card-copy-btn {
     transform: rotate(0.4deg);
   }
   .contact-card .card-subtitle { color: var(--sun-yellow); }
