@@ -2,7 +2,7 @@
 import BaseHead from "../components/BaseHead.astro";
 
 // Customize this link once you have your production Stripe payment link!
-const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
+const stripeDonationUrl = "/plata";
 ---
 
 <html lang="de">
@@ -78,12 +78,10 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
       <!-- Links List -->
       <div class="links-list">
         
-        <!-- TODO: Set up Stripe donation link and uncomment this block when ready!
+        <!-- Stripe donation link pointing to /plata -->
         <div class="link-card-wrapper">
           <a 
             href={stripeDonationUrl}
-            target="_blank" 
-            rel="noopener noreferrer" 
             class="link-card donate-card"
             data-umami-event="links-stripe"
             data-url={stripeDonationUrl}
@@ -101,7 +99,6 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
             <svg class="check-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
           </button>
         </div>
-        -->
 
         <!-- MAIN WEBSITE -->
         <div class="link-card-wrapper">
@@ -486,9 +483,9 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
       const checkIcon = copyBtn.querySelector('.check-icon');
       let urlToShare = copyBtn.getAttribute('data-copy-url') || '';
 
-      // Resolve relative home path to absolute
-      if (urlToShare === '/') {
-        urlToShare = window.location.origin + '/';
+      // Resolve relative paths to absolute URLs for copying
+      if (urlToShare.startsWith('/')) {
+        urlToShare = window.location.origin + urlToShare;
       }
 
       if (urlToShare) {
@@ -848,7 +845,7 @@ const stripeDonationUrl = "https://donate.stripe.com/your-stripe-link-here";
     text-shadow: 2px 2px 0px var(--ink-black);
   }
   .donate-card .card-subtitle {
-    color: var(--sun-yellow);
+    color: var(--ink-black);
     font-size: 0.9rem;
   }
   .donate-card .icon-wrap {

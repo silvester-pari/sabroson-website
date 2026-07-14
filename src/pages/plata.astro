@@ -1,0 +1,763 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+
+const stripeBaseUrl = "https://donate.stripe.com/00wfZgepxaftfMB9MNaEE00?locale=de";
+const stripe5EuroUrl = `${stripeBaseUrl}&__prefilled_amount=500`;
+const stripe10EuroUrl = `${stripeBaseUrl}&__prefilled_amount=1000`;
+const stripe20EuroUrl = `${stripeBaseUrl}&__prefilled_amount=2000`;
+const stripeCustomUrl = stripeBaseUrl; // Direct to custom amount entry on Stripe
+---
+
+<html lang="de">
+  <head>
+    <BaseHead title="¡SABROSON! | Plata" />
+    <style is:global>
+      :root {
+        --sun-yellow: #FFD700;
+        --sunset-orange: #F58220;
+        --deep-terracotta: #D9531E;
+        --jungle-green: #008B45;
+        --muted-teal: #20808D;
+        --paper-white: #F2F2E2;
+        --ink-black: #1A1A1B;
+
+        --font-display: "Permanent Marker", cursive;
+        --font-headings: "Bebas Neue", Impact, sans-serif;
+        --font-body: "Roboto Condensed", Montserrat, sans-serif;
+        --font-accent: "Permanent Marker", cursive;
+
+        --border-width: 4px;
+        --shadow-offset: 8px;
+        --shadow-offset-mobile: 6px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: var(--paper-white);
+        color: var(--ink-black);
+        font-family: var(--font-body);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 2.5rem 1rem 3rem 1rem;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* Global Noise Texture */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.05;
+        pointer-events: none;
+        z-index: 9999;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      }
+    </style>
+  </head>
+  <body>
+    <main class="links-container">
+      
+      <!-- Profile Header -->
+      <header class="profile-header">
+        <div class="logo-wrapper">
+          <!-- Using high-resolution, square WebP logo -->
+          <img src="/img/logo_square.webp" alt="¡SABROSON! Logo" class="profile-logo" />
+        </div>
+        <h1 class="profile-title">¡SABROSON!</h1>
+        <p class="profile-tagline">SCHMEISS WAS IN DEN HUT! 🎩</p>
+      </header>
+
+      <!-- Preset Donation Buttons -->
+      <div class="donation-section">
+        <h2 class="section-title">Wähle deinen Betrag:</h2>
+        <div class="presets-grid">
+          
+          <!-- 5 Euro -->
+          <a href={stripe5EuroUrl} target="_blank" rel="noopener noreferrer" class="preset-btn btn-yellow" data-umami-event="plata-preset-5">
+            <span class="preset-amount">5 €</span>
+            <span class="preset-desc">UN CAFÉ ☕</span>
+          </a>
+
+          <!-- 10 Euro -->
+          <a href={stripe10EuroUrl} target="_blank" rel="noopener noreferrer" class="preset-btn btn-orange" data-umami-event="plata-preset-10">
+            <span class="preset-amount">10 €</span>
+            <span class="preset-desc">DOS CERVEZAS 🍺</span>
+          </a>
+
+          <!-- 20 Euro -->
+          <a href={stripe20EuroUrl} target="_blank" rel="noopener noreferrer" class="preset-btn btn-red" data-umami-event="plata-preset-20">
+            <span class="preset-amount">20 €</span>
+            <span class="preset-desc">¡FIESTA! 🥳</span>
+          </a>
+
+          <!-- Custom / Freier Betrag -->
+          <a href={stripeCustomUrl} target="_blank" rel="noopener noreferrer" class="preset-btn btn-teal" data-umami-event="plata-preset-custom">
+            <span class="preset-amount">? €</span>
+            <span class="preset-desc">FREIER BETRAG 💸</span>
+          </a>
+
+        </div>
+      </div>
+
+      <!-- Footer Action Buttons Group -->
+      <div class="footer-actions">
+        <button 
+          id="share-page-btn" 
+          class="share-page-btn" 
+          data-umami-event="plata-share-page"
+          aria-label="Seite teilen"
+        >
+          <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.13,18.77 15.13,19A3,3 0 0,0 18.13,22A3,3 0 0,0 21.13,19A3,3 0 0,0 18,16.08Z"/></svg>
+          TEILEN
+        </button>
+        <button 
+          id="qr-page-btn" 
+          class="qr-page-btn" 
+          data-umami-event="plata-qr-modal"
+          aria-label="QR-Code anzeigen"
+        >
+          <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4,4H10V10H4V4M20,4H14V10H20V4M14,20H20V14H14V20M4,20H10V14H4V20M6,6V8H8V6H6M16,6V8H18V6H16M16,16V18H18V16H16M6,16V18H8V16H6M12,12H14V14H12V12M10,10H12V12H10V10M12,10H14V8H12V10M12,14H10V16H12V14M14,12H16V10H14V12M12,14H14V16H12V14M16,14H14V16H16V14M16,12H18V14H16V12M18,10H16V8H18V10M18,12H20V10H18V12M20,12H22V14H20V12M14,18H12V20H14V18M12,20H10V22H12V20M10,18H8V20H10V18M14,20H16V22H14V20M16,18H18V16H16V18M20,16H22V18H20V16"/></svg>
+          QR-CODE
+        </button>
+      </div>
+
+      <!-- Share Overlay Modal (Hidden by Default) -->
+      <dialog id="share-modal" class="share-modal">
+        <div class="modal-content">
+          <button class="modal-close-btn" id="modal-close-btn" aria-label="Schließen">✖</button>
+          
+          <h2 class="modal-title">SABROSON TEILEN</h2>
+          
+          <!-- Polaroid QR Code Card -->
+          <div class="share-polaroid">
+            <div class="polaroid-inner">
+              <div class="qr-container">
+                <img 
+                  id="qr-image" 
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://sabroson.at/plata&color=1a1a1b&bgcolor=f2f2e2" 
+                  alt="QR Code zum Teilen" 
+                  class="qr-code-img"
+                />
+              </div>
+              <span class="polaroid-caption">ZEIG MICH DEINEN FREUNDEN! 🎺</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <!-- Big Link Copy Button inside modal -->
+            <button 
+              id="modal-copy-link-btn" 
+              class="modal-btn copy-link-btn"
+              data-umami-event="plata-modal-copy"
+            >
+              <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"/></svg>
+              <span id="modal-copy-text">LINK KOPIEREN</span>
+            </button>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- Global Copy Toast Notification -->
+      <div id="copy-toast" class="copy-toast hidden">Link kopiert! ✔</div>
+
+      <!-- Minimal Footer -->
+      <footer class="links-footer">
+        <p>© 2026 ¡SABROSON! | <a href="/impressum" data-umami-event="plata-impressum">Impressum</a></p>
+      </footer>
+
+    </main>
+  </body>
+</html>
+
+<script>
+  // DOM Elements
+  const sharePageBtn = document.getElementById('share-page-btn');
+  const shareModal = document.getElementById('share-modal') as HTMLDialogElement;
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+  const modalCopyLinkBtn = document.getElementById('modal-copy-link-btn');
+  const modalCopyText = document.getElementById('modal-copy-text');
+  const qrImage = document.getElementById('qr-image') as HTMLImageElement;
+  const copyToast = document.getElementById('copy-toast');
+
+  // Get current page URL
+  const currentUrl = window.location.href;
+
+  // Re-generate QR Code dynamically to point to the correct live URL
+  try {
+    if (qrImage) {
+      qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(currentUrl)}&color=1a1a1b&bgcolor=f2f2e2`;
+    }
+  } catch (e) {
+    console.error("Could not dynamic-generate QR code:", e);
+  }
+
+  // Toast notifier
+  function showToast(message = "Kopiert!") {
+    if (copyToast) {
+      copyToast.textContent = message;
+      copyToast.classList.remove('hidden');
+      copyToast.classList.add('visible');
+      setTimeout(() => {
+        copyToast.classList.remove('visible');
+        setTimeout(() => copyToast.classList.add('hidden'), 300);
+      }, 2000);
+    }
+  }
+
+  // Copy to clipboard helper
+  async function copyTextToClipboard(text: string) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } else {
+        // Fallback for older devices/HTTP
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";  // Avoid scrolling to bottom
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textArea);
+        return successful;
+      }
+    } catch (err) {
+      console.error("Failed to copy link:", err);
+      return false;
+    }
+  }
+
+  // Handle Main Share Button
+  if (sharePageBtn) {
+    sharePageBtn.addEventListener('click', async () => {
+      // Use Web Share API if supported natively on mobile
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: '¡SABROSON! Plata',
+            text: 'Tropen, Tanz & tiefe Töne - Unterstütze ¡SABROSON! virtuell',
+            url: currentUrl,
+          });
+        } catch (err) {
+          console.log("Web Share API dismissed:", err);
+        }
+      } else {
+        // Fallback: Copy URL to clipboard on desktop
+        const success = await copyTextToClipboard(currentUrl);
+        if (success) {
+          showToast("Seiten-Link kopiert!");
+        }
+      }
+    });
+  }
+
+  // Handle QR Code Button
+  const qrPageBtn = document.getElementById('qr-page-btn');
+  if (qrPageBtn && shareModal) {
+    qrPageBtn.addEventListener('click', () => {
+      shareModal.showModal();
+    });
+  }
+
+  // Close Modal
+  if (modalCloseBtn && shareModal) {
+    modalCloseBtn.addEventListener('click', () => {
+      shareModal.close();
+    });
+    // Close modal when clicking on the backdrop
+    shareModal.addEventListener('click', (e) => {
+      if (e.target === shareModal) {
+        shareModal.close();
+      }
+    });
+  }
+
+  // Copy Main Link inside Modal
+  if (modalCopyLinkBtn && modalCopyText) {
+    modalCopyLinkBtn.addEventListener('click', async () => {
+      const success = await copyTextToClipboard(currentUrl);
+      if (success) {
+        modalCopyText.textContent = "KOPIERT! ✔";
+        modalCopyLinkBtn.classList.add('success-flash');
+        showToast("Seiten-Link kopiert!");
+        setTimeout(() => {
+          modalCopyText.textContent = "LINK KOPIEREN";
+          modalCopyLinkBtn.classList.remove('success-flash');
+        }, 1500);
+      }
+    });
+  }
+</script>
+
+<style>
+  .links-container {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.25rem;
+  }
+
+  /* Profile Header styles */
+  .profile-header {
+    text-align: center;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .logo-wrapper {
+    width: 130px;
+    height: 130px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform: rotate(-2deg);
+    animation: energetic-vibe 5s infinite ease-in-out;
+    margin-bottom: 0.25rem;
+    border: var(--border-width) solid var(--ink-black);
+    box-shadow: 6px 6px 0px var(--sunset-orange);
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: var(--ink-black);
+  }
+
+  @keyframes energetic-vibe {
+    0%, 100% {
+      transform: scale(1) rotate(-2deg);
+    }
+    50% {
+      transform: scale(1.05) rotate(2deg);
+    }
+  }
+
+  .profile-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    filter: none !important;
+    border-radius: 50%;
+  }
+
+  .profile-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 8vw, 3.2rem);
+    text-transform: uppercase;
+    color: var(--ink-black);
+    line-height: 1;
+    margin-top: 0.25rem;
+    text-shadow: 2px 2px 0px var(--sun-yellow);
+  }
+
+  .profile-tagline {
+    font-family: var(--font-body);
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--muted-teal);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    max-width: 90%;
+    line-height: 1.3;
+  }
+
+  /* SECTION TITLES */
+  .section-title {
+    font-family: var(--font-headings);
+    font-size: 1.6rem;
+    text-transform: uppercase;
+    color: var(--ink-black);
+    align-self: flex-start;
+    margin-bottom: 1rem;
+    border-bottom: 3px solid var(--ink-black);
+    display: inline-block;
+  }
+
+  /* PRESET BUTTONS */
+  .donation-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .presets-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .preset-btn {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    border: var(--border-width) solid var(--ink-black);
+    box-shadow: var(--shadow-offset-mobile) var(--shadow-offset-mobile) 0px var(--ink-black);
+    text-decoration: none;
+    color: var(--ink-black);
+    transition: transform 0.1s, box-shadow 0.1s;
+    cursor: pointer;
+  }
+
+  .preset-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0px var(--ink-black);
+  }
+
+  .preset-btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0px var(--ink-black);
+  }
+
+  .preset-amount {
+    font-family: var(--font-headings);
+    font-size: 2.2rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-right: 1.5rem;
+    min-width: 70px;
+    border-right: 3px solid var(--ink-black);
+    padding-right: 1rem;
+    text-align: center;
+  }
+
+  .preset-desc {
+    font-family: var(--font-body);
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Color presets */
+  .btn-yellow {
+    background-color: var(--sun-yellow);
+    transform: rotate(-0.5deg);
+  }
+  .btn-orange {
+    background-color: var(--sunset-orange);
+    transform: rotate(0.4deg);
+  }
+  .btn-red {
+    background-color: var(--deep-terracotta);
+    color: var(--paper-white);
+    transform: rotate(-0.3deg);
+  }
+  .btn-teal {
+    background-color: var(--muted-teal);
+    color: var(--paper-white);
+    transform: rotate(0.2deg);
+  }
+
+  /* Share Page Buttons Group */
+  .footer-actions {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+
+  .share-page-btn, .qr-page-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 3px solid var(--ink-black);
+    font-family: var(--font-headings);
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0px var(--ink-black);
+    transition: transform 0.1s, box-shadow 0.1s, color 0.1s, background-color 0.1s;
+    font-weight: bold;
+  }
+
+  .share-page-btn {
+    background-color: var(--sun-yellow);
+    color: var(--ink-black);
+  }
+
+  .qr-page-btn {
+    background-color: var(--sunset-orange);
+    color: var(--paper-white);
+  }
+
+  .share-page-btn:hover {
+    background-color: var(--sunset-orange);
+    color: var(--paper-white);
+  }
+
+  .qr-page-btn:hover {
+    background-color: var(--sun-yellow);
+    color: var(--ink-black);
+  }
+
+  .share-page-btn:active, .qr-page-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0px var(--ink-black);
+  }
+
+  .btn-icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  /* Dialog / Modal (Beautiful Neo-Brutalist styling) */
+  .share-modal {
+    border: var(--border-width) solid var(--ink-black);
+    background-color: var(--paper-white);
+    padding: 0;
+    max-width: 360px;
+    width: calc(100% - 2rem);
+    margin: auto;
+    box-shadow: 12px 12px 0px var(--ink-black);
+    transform: rotate(0.5deg);
+  }
+
+  .share-modal::backdrop {
+    background-color: rgba(26, 26, 27, 0.85);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-content {
+    padding: 24px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .modal-close-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    background-color: var(--sun-yellow);
+    border: 3px solid var(--ink-black);
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 0px var(--ink-black);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+
+  .modal-close-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px var(--ink-black);
+  }
+
+  .modal-title {
+    font-family: var(--font-headings);
+    font-size: 1.8rem;
+    text-transform: uppercase;
+    color: var(--ink-black);
+    border-bottom: 3px solid var(--ink-black);
+    padding-bottom: 4px;
+    margin-top: 0.5rem;
+  }
+
+  /* Polaroid Share Section */
+  .share-polaroid {
+    width: 100%;
+    max-width: 280px;
+    transform: rotate(-1.5deg);
+  }
+
+  .polaroid-inner {
+    background-color: #ffffff;
+    border: var(--border-width) solid var(--ink-black);
+    box-shadow: 6px 6px 0px var(--ink-black);
+    padding: 16px 16px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .qr-container {
+    width: 100%;
+    aspect-ratio: 1;
+    background-color: var(--paper-white);
+    border: 3px solid var(--ink-black);
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qr-code-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .polaroid-caption {
+    font-family: var(--font-accent);
+    font-size: 1rem;
+    font-weight: bold;
+    color: var(--ink-black);
+    text-align: center;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+  }
+
+  .modal-actions {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .modal-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: var(--sunset-orange);
+    color: var(--paper-white);
+    border: 3px solid var(--ink-black);
+    font-family: var(--font-headings);
+    font-size: 1.2rem;
+    padding: 10px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0px var(--ink-black);
+    transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
+    font-weight: bold;
+  }
+
+  .modal-btn .btn-icon {
+    fill: var(--paper-white);
+  }
+
+  .modal-btn:hover {
+    background-color: var(--sun-yellow);
+    color: var(--ink-black);
+  }
+
+  .modal-btn:hover .btn-icon {
+    fill: var(--ink-black);
+  }
+
+  .modal-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0px var(--ink-black);
+  }
+
+  .success-flash {
+    background-color: var(--jungle-green) !important;
+    color: var(--paper-white) !important;
+  }
+
+  /* Global Toast Alert */
+  .copy-toast {
+    position: fixed;
+    bottom: 2rem;
+    background-color: var(--ink-black);
+    color: var(--paper-white);
+    border: 3px solid var(--paper-white);
+    box-shadow: 4px 4px 0px var(--sunset-orange);
+    font-family: var(--font-headings);
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+    padding: 10px 20px;
+    z-index: 10000;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .copy-toast.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Footer */
+  .links-footer {
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .links-footer p {
+    color: var(--ink-black);
+  }
+
+  .links-footer a {
+    color: var(--deep-terracotta);
+    text-decoration: none;
+    font-weight: bold;
+    border-bottom: 2px solid var(--sun-yellow);
+    transition: all 0.1s;
+  }
+
+  .links-footer a:hover {
+    color: var(--ink-black);
+    background-color: var(--sun-yellow);
+    border-bottom-color: var(--ink-black);
+  }
+
+  /* Helper class to hide elements */
+  .hidden {
+    display: none !important;
+  }
+
+  /* Responsive Adjustments */
+  @media (max-width: 400px) {
+    .links-container {
+      gap: 1.5rem;
+    }
+    
+    .profile-title {
+      font-size: 2.5rem;
+    }
+
+    .preset-amount {
+      font-size: 1.8rem;
+      min-width: 55px;
+      padding-right: 0.75rem;
+      margin-right: 1rem;
+    }
+
+    .preset-desc {
+      font-size: 1rem;
+    }
+  }
+</style>
