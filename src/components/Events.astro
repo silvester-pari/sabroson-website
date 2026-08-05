@@ -1,98 +1,336 @@
+---
+import cachedEvents from "../data/events-cache.json";
+
+const ARTIST_ID = "15531328";
+const APP_ID = "5dfaa53cf2491bb0a43bacae04c58adb";
+const API_URL = `https://rest.bandsintown.com/artists/id_${ARTIST_ID}/events/?app_id=${APP_ID}&date=all`;
+
+let events = [];
+let usedCache = false;
+
+try {
+  const response = await fetch(API_URL);
+  if (response.ok) {
+    const fetched = await response.json();
+    if (Array.isArray(fetched) && fetched.length > 0) {
+      events = fetched;
+    } else {
+      events = cachedEvents;
+      usedCache = true;
+    }
+  } else {
+    events = cachedEvents;
+    usedCache = true;
+  }
+} catch (e) {
+  console.warn("Bandsintown API failed, using cached events:", e);
+  events = cachedEvents;
+  usedCache = true;
+}
+
+// Helper to format dates in German
+function parseEventDate(isoString) {
+  if (!isoString) return { year: "2026", day: "", monthShort: "", monthFull: "", dayOfWeek: "", dateFormatted: "", dateFormattedFull: "", timeFormatted: "" };
+  
+  const [datePart, timePart] = isoString.split("T");
+  const [yearStr, monthStrNum, dayStrNum] = datePart.split("-");
+  const year = yearStr;
+  const monthIdx = parseInt(monthStrNum, 10) - 1;
+  const day = parseInt(dayStrNum, 10);
+
+  const monthNamesShort = ["JAN", "FEB", "MÄR", "APR", "MAI", "JUN", "JUL", "AUG", "SEP", "OKT", "NOV", "DEZ"];
+  const monthNamesFull = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+  const dayOfWeekShort = ["SO", "MO", "DI", "MI", "DO", "FR", "SA"];
+
+  const d = new Date(parseInt(yearStr, 10), monthIdx, day);
+  const dow = dayOfWeekShort[d.getDay()];
+  const timeStr = timePart ? timePart.substring(0, 5) : "";
+
+  return {
+    year,
+    day: dayStrNum,
+    monthShort: monthNamesShort[monthIdx] || "",
+    monthFull: monthNamesFull[monthIdx] || "",
+    dayOfWeek: dow,
+    dateFormatted: `${dayStrNum}. ${monthNamesShort[monthIdx]} ${yearStr}`,
+    dateFormattedFull: `${dow}, ${dayStrNum}. ${monthNamesFull[monthIdx] || ""} ${yearStr}`,
+    timeFormatted: timeStr ? `${timeStr} Uhr` : ""
+  };
+}
+
+const allEvents = events;
+
+const now = new Date();
+
+// Filter & Sort
+const upcomingEvents = allEvents
+  .filter(e => new Date(e.datetime) >= now)
+  .sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+
+const pastEvents = allEvents
+  .filter(e => new Date(e.datetime) < now)
+  .sort((a, b) => new Date(b.datetime) - new Date(a.datetime));
+
+// Group past events by year
+const pastEventsByYear = {};
+pastEvents.forEach(e => {
+  const year = e.datetime.split("-")[0];
+  if (!pastEventsByYear[year]) {
+    pastEventsByYear[year] = [];
+  }
+  pastEventsByYear[year].push(e);
+});
+
+const pastYears = Object.keys(pastEventsByYear).sort((a, b) => b - a);
+
+// Bandsintown CTA Links
+const TRACK_ARTIST_URL = `https://www.bandsintown.com/a/${ARTIST_ID}?came_from=267&app_id=${APP_ID}&trigger=track`;
+const PLAY_MY_CITY_URL = `https://www.bandsintown.com/a/${ARTIST_ID}?came_from=267&app_id=${APP_ID}&trigger=play_my_city`;
+
+function getRsvpUrl(event) {
+  if (!event.url) return TRACK_ARTIST_URL;
+  return event.url + (event.url.includes('?') ? '&' : '?') + 'trigger=rsvp_going';
+}
+
+function getNotifyUrl(event) {
+  if (!event.url) return TRACK_ARTIST_URL;
+  return event.url + (event.url.includes('?') ? '&' : '?') + 'trigger=notify_me';
+}
+---
+
 <section class="events-section" id="events">
   <div class="background-effects"></div>
   <div class="content-wrapper">
     <h2 class="title">LIVE</h2>
     <div class="subtitle-wrap"><span class="subtitle">WO WIR SPIELEN</span></div>
-    
-    <div class="widget-container">
-      <script charset="utf-8" src="https://widgetv3.bandsintown.com/main.min.js"></script>
-      <a
-        class="bit-widget-initializer"
-  data-artist-name="id_15531328"
-  data-background-color="#ffffff00"
-  data-separator-color="#fff"
-  data-text-color="#000"
-  data-font="Roboto Condensed"
-  data-button-label-capitalization="uppercase"
-  data-header-capitalization="uppercase"
-  data-location-capitalization="uppercase"
-  data-venue-capitalization="uppercase"
-  data-display-local-dates="true"
-  data-local-dates-position="false"
-  data-display-past-dates="true"
-  data-display-details="false"
-  data-display-lineup=""
-  data-display-start-time="true"
-  data-social-share-icon="true"
-  data-display-limit="all"
-  data-date-format="D. MMM YYYY"
-  data-date-orientation=""
-  data-date-border-color="#1A1A1B"
-  data-date-border-width="2px"
-  data-date-capitalization="uppercase"
-  data-date-border-radius="0px"
-  data-event-ticket-cta-size="medium"
-  data-event-custom-ticket-text=""
-  data-event-ticket-text="TICKETS"
-  data-event-ticket-icon=""
-  data-event-ticket-cta-text-color="#F2F2E2"
-  data-event-ticket-cta-bg-color="#1A1A1B"
-  data-event-ticket-cta-border-color="#1A1A1B"
-  data-event-ticket-cta-border-width="0px"
-  data-event-ticket-cta-border-radius="0px"
-  data-sold-out-button-text-color="#F2F2E2"
-  data-sold-out-button-background-color="#1A1A1B"
-  data-sold-out-button-border-color="#1A1A1B"
-  data-sold-out-button-clickable="true"
-  data-event-rsvp-position="left"
-  data-event-rsvp-cta-size="medium"
-  data-event-rsvp-only-show-icon=""
-  data-event-rsvp-text="ERINNERE MICH"
-  data-event-rsvp-icon=""
-  data-event-rsvp-cta-text-color="#1A1A1B"
-  data-event-rsvp-cta-bg-color="#F2F2E2"
-  data-event-rsvp-cta-border-color="#1A1A1B"
-  data-event-rsvp-cta-border-width="2px"
-  data-event-rsvp-cta-border-radius="0px"
-  data-follow-section-position="top"
-  data-follow-section-alignment="center"
-  data-follow-section-header-text="AUFTRITTE"
-  data-follow-section-cta-size="medium"
-  data-follow-section-cta-text="FOLGEN"
-  data-follow-section-cta-icon="true"
-  data-follow-section-cta-text-color="#F2F2E2"
-  data-follow-section-cta-bg-color="#F58220"
-  data-follow-section-cta-border-color="#1A1A1B"
-  data-follow-section-cta-border-width="2px"
-  data-follow-section-cta-border-radius="0px"
-  data-play-my-city-position="bottom"
-  data-play-my-city-alignment="Center"
-  data-play-my-city-header-text="Kein Auftritt in deiner Nähe?"
-  data-play-my-city-cta-size="medium"
-  data-play-my-city-cta-text="Anfragen"
-  data-play-my-city-cta-icon="false"
-  data-play-my-city-cta-text-color="#FFFFFF"
-  data-play-my-city-cta-bg-color="#4A4A4A"
-  data-play-my-city-cta-border-color="#4A4A4A"
-  data-play-my-city-cta-border-width="0px"
-  data-play-my-city-cta-border-radius="4px"
-  data-optin-font=""
-  data-optin-text-color=""
-  data-optin-bg-color=""
-  data-optin-cta-text-color=""
-  data-optin-cta-bg-color=""
-  data-optin-cta-border-width=""
-  data-optin-cta-border-radius=""
-  data-optin-cta-border-color=""
-  data-language="de"
-  data-layout-breakpoint="900"
-  data-app-id=""
-  data-affil-code=""
-  data-bit-logo-position="bottomRight"
-  data-bit-logo-color="#CCCCCC"></a>
+
+    <div class="events-container">
+      <!-- Upcoming Events Block -->
+      <div class="section-block">
+        <div class="block-header">
+          <h3 class="block-title">KOMMENDE AUFTRITTE</h3>
+        </div>
+
+        {upcomingEvents.length > 0 ? (
+          <div class="upcoming-grid">
+            {upcomingEvents.map(event => {
+              const d = parseEventDate(event.datetime);
+              const hasTickets = event.offers && event.offers.length > 0 && event.offers[0].url;
+              const locationStr = [event.venue?.city, event.venue?.country].filter(Boolean).join(", ");
+              const displayTitle = event.title || event.venue?.name || "¡SABROSON! Live";
+
+              return (
+                <div class={`upcoming-card ${event.isFake ? 'fake-card' : ''}`}>
+                  {event.isFake && (
+                    <div class="fake-badge">⚠️ TEST-TERMIN (UI-VORSCHAU)</div>
+                  )}
+                  <div class="card-inner">
+                    <div class="date-box">
+                      <span class="day-of-week">{d.dayOfWeek}</span>
+                      <span class="day-number">{d.day}</span>
+                      <span class="month-year">{d.monthShort} {d.year}</span>
+                      {d.timeFormatted && <span class="time-tag">{d.timeFormatted}</span>}
+                    </div>
+
+                    <div class="details-box">
+                      <h4 class="show-title">{displayTitle}</h4>
+                      
+                      <div class="venue-info">
+                        {event.title && event.venue?.name && (
+                          <div class="venue-name">📍 {event.venue.name}</div>
+                        )}
+                        <div class="venue-address">
+                          🏢 {locationStr} {event.venue?.street_address ? `• ${event.venue.street_address}` : ''}
+                        </div>
+                      </div>
+
+                      {event.description && (
+                        <p class="show-description">{event.description}</p>
+                      )}
+
+                      <div class="card-ctas">
+                        {hasTickets ? (
+                          <a href={event.offers[0].url} target="_blank" rel="noopener noreferrer" class="btn-card btn-tickets">
+                            🎟️ TICKETS
+                          </a>
+                        ) : (
+                          <a href={getNotifyUrl(event)} target="_blank" rel="noopener noreferrer" class="btn-card btn-notify">
+                            🔔 ERINNERE MICH
+                          </a>
+                        )}
+                        <a href={getRsvpUrl(event)} target="_blank" rel="noopener noreferrer" class="btn-card btn-rsvp">
+                          ✏️ ZUSAGEN (RSVP)
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div class="empty-state">
+            <p class="empty-text">Im Proberaum kochen gerade neue tropische Rhythmen!</p>
+            <p class="empty-subtext">Folge uns auf Bandsintown, damit deine Hüfte sofort Bescheid weiß, wenn die nächste Fiesta steigt.</p>
+            <div class="empty-ctas">
+              <a href={TRACK_ARTIST_URL} target="_blank" rel="noopener noreferrer" class="btn-card btn-follow">
+                FOLGEN AUF BANDSINTOWN
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <!-- Past Events Block -->
+      <div class="section-block past-block">
+        <div class="block-header">
+          <h3 class="block-title">VERGANGENE AUFTRITTE</h3>
+        </div>
+
+        <!-- Year Filter Tabs -->
+        {pastYears.length > 0 && (
+          <div class="year-filter-bar">
+            <button class="year-tab active" data-year="all">ALLE JAHRE ({pastEvents.length})</button>
+            {pastYears.map(year => (
+              <button class="year-tab" data-year={year}>
+                {year} ({pastEventsByYear[year].length})
+              </button>
+            ))}
+          </div>
+        )}
+
+        <!-- Past Events Accordions / Lists by Year -->
+        <div class="past-years-container">
+          {pastYears.map((year, idx) => {
+            const yearShows = pastEventsByYear[year];
+            return (
+              <div class="year-group" data-year-group={year}>
+                <button class="year-accordion-toggle" aria-expanded={idx === 0 ? "true" : "false"}>
+                  <span class="year-title">
+                    <span class="year-number">{year}</span>
+                  </span>
+                  <span class="toggle-icon">▼</span>
+                </button>
+
+                <div class="year-events-list" style={idx === 0 ? "display: block;" : "display: none;"}>
+                  {yearShows.map(event => {
+                    const d = parseEventDate(event.datetime);
+                    const locationStr = [event.venue?.city, event.venue?.country].filter(Boolean).join(", ");
+                    const displayTitle = event.title || event.venue?.name || "¡SABROSON! Live";
+
+                    return (
+                      <div class="past-card">
+                        <div class="past-date-pill">
+                          <span class="past-date-str">{d.dateFormatted}</span>
+                          {d.timeFormatted && <span class="past-time-str">{d.timeFormatted}</span>}
+                        </div>
+
+                        <div class="past-details">
+                          <h5 class="past-title">{displayTitle}</h5>
+                          <div class="past-location">
+                            {event.title && event.venue?.name && (
+                              <span class="past-venue">{event.venue.name} • </span>
+                            )}
+                            <span class="past-city">{locationStr}</span>
+                            {event.venue?.street_address && (
+                              <span class="past-street"> ({event.venue.street_address})</span>
+                            )}
+                          </div>
+                          {event.description && (
+                            <p class="past-desc">{event.description}</p>
+                          )}
+                        </div>
+
+                        <div class="past-actions">
+                          {event.url && (
+                            <a href={event.url} target="_blank" rel="noopener noreferrer" class="btn-past-link" title="Auf Bandsintown ansehen">
+                              BANDSINTOWN ↗
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Bottom Action Bar (Follow CTA) -->
+      <div class="action-bar bottom-action-bar">
+        <div class="action-info">
+          <span class="action-text">Verpasse keine Shows! Folge uns auf Bandsintown für automatische Benachrichtigungen.</span>
+        </div>
+        <div class="action-buttons">
+          <a href={TRACK_ARTIST_URL} target="_blank" rel="noopener noreferrer" class="btn-cta btn-follow">
+            <svg class="cta-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            FOLGEN AUF BANDSINTOWN
+          </a>
+        </div>
+      </div>
+
     </div>
   </div>
 </section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Year filter tabs
+    const yearTabs = document.querySelectorAll('.year-tab');
+    const yearGroups = document.querySelectorAll('.year-group');
+
+    yearTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const selectedYear = tab.getAttribute('data-year');
+
+        // Update active tab styling
+        yearTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        // Show/hide year groups
+        yearGroups.forEach(group => {
+          const groupYear = group.getAttribute('data-year-group');
+          const toggle = group.querySelector('.year-accordion-toggle');
+          const list = group.querySelector('.year-events-list');
+
+          if (selectedYear === 'all' || selectedYear === groupYear) {
+            group.style.display = 'block';
+            if (selectedYear === groupYear) {
+              // Open this year list specifically
+              if (toggle) toggle.setAttribute('aria-expanded', 'true');
+              if (list) list.style.display = 'block';
+            }
+          } else {
+            group.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // Accordion toggle
+    const accordionToggles = document.querySelectorAll('.year-accordion-toggle');
+
+    accordionToggles.forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        const group = toggle.closest('.year-group');
+        const list = group?.querySelector('.year-events-list');
+        const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+
+        if (isExpanded) {
+          toggle.setAttribute('aria-expanded', 'false');
+          if (list) list.style.display = 'none';
+        } else {
+          toggle.setAttribute('aria-expanded', 'true');
+          if (list) list.style.display = 'block';
+        }
+      });
+    });
+  });
+</script>
 
 <style>
   .events-section {
@@ -102,6 +340,7 @@
     position: relative;
     overflow: hidden;
   }
+
   .background-effects {
     position: absolute;
     top: 0;
@@ -117,6 +356,7 @@
     );
     z-index: 0;
   }
+
   .content-wrapper {
     max-width: 1000px;
     margin: 0 auto;
@@ -124,6 +364,7 @@
     position: relative;
     z-index: 1;
   }
+
   .title {
     font-size: clamp(3rem, 10vw, 5rem);
     font-family: var(--font-headings);
@@ -132,9 +373,11 @@
     margin-bottom: 0.5rem;
     transform: rotate(0.5deg);
   }
+
   .subtitle-wrap {
-    margin-bottom: 4rem;
+    margin-bottom: 3rem;
   }
+
   .subtitle {
     font-weight: bold;
     background: var(--ink-black);
@@ -146,15 +389,627 @@
     font-family: var(--font-accent);
     text-transform: uppercase;
   }
-  .widget-container {
+
+  .events-container {
     background: var(--paper-white);
     border: var(--border-width) solid var(--ink-black);
     box-shadow: var(--shadow-offset) var(--shadow-offset) 0px var(--ink-black);
-    padding: 3rem 1.5rem 1.5rem 1.5rem;
+    padding: 2rem 1.5rem;
     transform: rotate(-0.5deg);
     width: calc(100% - 1rem);
     margin-left: auto;
     margin-right: auto;
     box-sizing: border-box;
+    text-align: left;
+  }
+
+  /* Action Bar */
+  .action-bar {
+    background: var(--sun-yellow);
+    border: var(--border-width) solid var(--ink-black);
+    box-shadow: 4px 4px 0px var(--ink-black);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .bottom-action-bar {
+    margin-top: 2.5rem;
+    margin-bottom: 0;
+  }
+
+  .action-text {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: var(--ink-black);
+    font-family: var(--font-body);
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-headings);
+    font-size: 1.1rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    padding: 0.6rem 1.2rem;
+    text-decoration: none;
+    border: var(--border-width) solid var(--ink-black);
+    box-shadow: 3px 3px 0px var(--ink-black);
+    transition: transform 0.1s, box-shadow 0.1s, background-color 0.1s;
+    cursor: pointer;
+  }
+
+  .btn-cta:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0px var(--ink-black);
+  }
+
+  .btn-follow {
+    background-color: var(--sunset-orange);
+    color: var(--ink-black);
+  }
+
+  .btn-follow:hover {
+    background-color: var(--sun-yellow);
+  }
+
+  .btn-request {
+    background-color: var(--ink-black);
+    color: var(--paper-white);
+  }
+
+  .btn-request:hover {
+    background-color: var(--deep-terracotta);
+    color: var(--paper-white);
+  }
+
+  /* Section Blocks */
+  .section-block {
+    margin-bottom: 3rem;
+  }
+
+  .block-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: var(--border-width) solid var(--ink-black);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .block-title {
+    font-size: 1.8rem;
+    margin: 0;
+    color: var(--ink-black);
+    font-family: var(--font-headings);
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .count-badge {
+    background: var(--ink-black);
+    color: var(--sun-yellow);
+    font-family: var(--font-headings);
+    font-size: 1.2rem;
+    padding: 0.2rem 0.75rem;
+    border-radius: 2px;
+  }
+
+  .past-badge {
+    color: var(--paper-white);
+  }
+
+  /* Upcoming Cards */
+  .upcoming-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .upcoming-card {
+    background: var(--paper-white);
+    border: var(--border-width) solid var(--ink-black);
+    box-shadow: 6px 6px 0px var(--ink-black);
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .upcoming-card:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0px var(--ink-black);
+  }
+
+  .fake-card {
+    border-color: #d9531e;
+  }
+
+  .fake-badge {
+    background: var(--deep-terracotta);
+    color: var(--paper-white);
+    font-weight: bold;
+    font-size: 0.85rem;
+    font-family: var(--font-body);
+    padding: 0.3rem 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .card-inner {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .date-box {
+    background: var(--sun-yellow);
+    border-right: var(--border-width) solid var(--ink-black);
+    padding: 1.5rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 130px;
+    text-align: center;
+  }
+
+  .day-of-week {
+    font-family: var(--font-headings);
+    font-size: 1.2rem;
+    color: var(--ink-black);
+    line-height: 1;
+  }
+
+  .day-number {
+    font-family: var(--font-headings);
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--ink-black);
+    margin: 0.2rem 0;
+  }
+
+  .month-year {
+    font-family: var(--font-headings);
+    font-size: 1.1rem;
+    color: var(--ink-black);
+  }
+
+  .time-tag {
+    margin-top: 0.5rem;
+    background: var(--ink-black);
+    color: var(--paper-white);
+    font-size: 0.85rem;
+    font-weight: bold;
+    padding: 0.2rem 0.5rem;
+    font-family: var(--font-body);
+  }
+
+  .details-box {
+    padding: 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .show-title {
+    font-size: 1.8rem;
+    margin: 0 0 0.5rem 0;
+    color: var(--ink-black);
+    font-family: var(--font-headings);
+    line-height: 1.1;
+  }
+
+  .venue-info {
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+    color: var(--ink-black);
+  }
+
+  .venue-name {
+    font-weight: bold;
+  }
+
+  .venue-address {
+    font-size: 1rem;
+    opacity: 0.9;
+  }
+
+  .show-description {
+    font-size: 1rem;
+    margin: 0 0 1.25rem 0;
+    line-height: 1.4;
+    color: #333;
+    background: rgba(0,0,0,0.03);
+    padding: 0.75rem;
+    border-left: 3px solid var(--ink-black);
+  }
+
+  .card-ctas {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: auto;
+  }
+
+  .btn-card {
+    display: inline-block;
+    font-family: var(--font-headings);
+    font-size: 1.1rem;
+    padding: 0.5rem 1.25rem;
+    text-decoration: none;
+    border: 3px solid var(--ink-black);
+    box-shadow: 3px 3px 0px var(--ink-black);
+    transition: transform 0.1s, box-shadow 0.1s;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+
+  .btn-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0px var(--ink-black);
+  }
+
+  .btn-tickets {
+    background-color: var(--jungle-green);
+    color: var(--paper-white);
+  }
+
+  .btn-notify {
+    background-color: var(--sun-yellow);
+    color: var(--ink-black);
+  }
+
+  .btn-rsvp {
+    background-color: var(--sunset-orange);
+    color: var(--ink-black);
+  }
+
+  /* Empty State */
+  .empty-state {
+    background: var(--paper-white);
+    border: var(--border-width) dashed var(--ink-black);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+  }
+
+  .empty-text {
+    font-size: 1.4rem;
+    font-weight: bold;
+    font-family: var(--font-headings);
+    color: var(--ink-black);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-subtext {
+    font-size: 1.1rem;
+    color: #444;
+    margin-bottom: 1.5rem;
+  }
+
+  .empty-ctas {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* Past Block & Year Filter */
+  .past-block {
+    margin-top: 2rem;
+  }
+
+  .year-filter-bar {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .year-tab {
+    background: var(--paper-white);
+    border: var(--border-width) solid var(--ink-black);
+    box-shadow: 3px 3px 0px var(--ink-black);
+    font-family: var(--font-headings);
+    font-size: 1.1rem;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+
+  .year-tab:hover, .year-tab.active {
+    background: var(--sun-yellow);
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0px var(--ink-black);
+  }
+
+  /* Year Accordions */
+  .past-years-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .year-group {
+    border: var(--border-width) solid var(--ink-black);
+    background: var(--paper-white);
+    box-shadow: 4px 4px 0px var(--ink-black);
+  }
+
+  .year-accordion-toggle {
+    width: 100%;
+    background: var(--ink-black);
+    color: var(--paper-white);
+    border: none;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-family: var(--font-headings);
+    text-align: left;
+    transition: background 0.15s;
+  }
+
+  .year-accordion-toggle:hover {
+    background: var(--deep-terracotta);
+  }
+
+  .year-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .year-number {
+    font-size: 1.8rem;
+    color: var(--sun-yellow);
+  }
+
+  .year-count {
+    font-size: 1.1rem;
+    color: var(--paper-white);
+    font-family: var(--font-body);
+  }
+
+  .toggle-icon {
+    font-size: 1.2rem;
+    transition: transform 0.2s;
+  }
+
+  .year-accordion-toggle[aria-expanded="true"] .toggle-icon {
+    transform: rotate(180deg);
+  }
+
+  /* Past Events List */
+  .year-events-list {
+    display: flex;
+    flex-direction: column;
+    divide-y: 2px solid var(--ink-black);
+  }
+
+  .past-card {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.25rem;
+    border-bottom: 2px solid rgba(26, 26, 27, 0.15);
+  }
+
+  .past-card:last-child {
+    border-bottom: none;
+  }
+
+  .past-date-pill {
+    background: var(--sun-yellow);
+    border: 2px solid var(--ink-black);
+    padding: 0.4rem 0.8rem;
+    text-align: center;
+    min-width: 120px;
+    font-family: var(--font-headings);
+    box-shadow: 2px 2px 0px var(--ink-black);
+  }
+
+  .past-date-str {
+    display: block;
+    font-size: 1.1rem;
+    line-height: 1.1;
+    color: var(--ink-black);
+  }
+
+  .past-time-str {
+    display: block;
+    font-size: 0.85rem;
+    font-family: var(--font-body);
+    font-weight: bold;
+    color: var(--ink-black);
+    margin-top: 0.2rem;
+  }
+
+  .past-details {
+    flex: 1;
+  }
+
+  .past-title {
+    font-size: 1.4rem;
+    margin: 0 0 0.25rem 0;
+    color: var(--ink-black);
+    font-family: var(--font-headings);
+    line-height: 1.1;
+  }
+
+  .past-location {
+    font-size: 1rem;
+    color: #333;
+  }
+
+  .past-venue {
+    font-weight: bold;
+  }
+
+  .past-desc {
+    margin: 0.5rem 0 0 0;
+    font-size: 0.95rem;
+    color: #555;
+    line-height: 1.3;
+  }
+
+  .past-actions {
+    display: flex;
+    align-items: center;
+  }
+
+  .btn-past-link {
+    font-family: var(--font-headings);
+    font-size: 0.95rem;
+    padding: 0.4rem 0.8rem;
+    background: var(--paper-white);
+    color: var(--ink-black);
+    border: 2px solid var(--ink-black);
+    box-shadow: 2px 2px 0px var(--ink-black);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.1s, background 0.1s;
+  }
+
+  .btn-past-link:hover {
+    background: var(--sun-yellow);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--ink-black);
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .events-section {
+      padding: 3rem 0.75rem;
+    }
+
+    .events-container {
+      transform: none;
+      width: 100%;
+      padding: 1.25rem 0.75rem;
+      box-shadow: 4px 4px 0px var(--ink-black);
+    }
+
+    .action-bar {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+      padding: 1rem;
+      box-shadow: 3px 3px 0px var(--ink-black);
+    }
+
+    .action-buttons {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .btn-cta {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    .card-inner {
+      flex-direction: column;
+    }
+
+    .upcoming-card {
+      box-shadow: 4px 4px 0px var(--ink-black);
+    }
+
+    .date-box {
+      border-right: none;
+      border-bottom: var(--border-width) solid var(--ink-black);
+      padding: 0.85rem;
+      flex-direction: row;
+      justify-content: space-around;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .day-number {
+      font-size: 2rem;
+      margin: 0;
+    }
+
+    .time-tag {
+      margin-top: 0;
+    }
+
+    .details-box {
+      padding: 1rem;
+    }
+
+    .show-title {
+      font-size: 1.4rem;
+    }
+
+    .card-ctas {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .btn-card {
+      width: 100%;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    .year-filter-bar {
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      padding-bottom: 0.5rem;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+
+    .year-tab {
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 0.95rem;
+      padding: 0.4rem 0.75rem;
+    }
+
+    .year-group {
+      box-shadow: 3px 3px 0px var(--ink-black);
+    }
+
+    .past-card {
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 1rem 0.75rem;
+    }
+
+    .past-date-pill {
+      align-self: flex-start;
+      min-width: 0;
+      width: auto;
+    }
+
+    .past-actions {
+      width: 100%;
+    }
+
+    .btn-past-link {
+      width: 100%;
+      text-align: center;
+      box-sizing: border-box;
+      display: block;
+    }
   }
 </style>

@@ -6,6 +6,7 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "update-events-cache": "node scripts/update-events-cache.mjs",
     "astro": "astro"
   },
   "devDependencies": {
