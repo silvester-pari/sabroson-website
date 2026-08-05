@@ -1,7 +1,12 @@
 ---
+import Social from "./Social.astro";
 ---
+
 <footer class="site-footer">
   <div class="footer-content">
+    <div class="footer-social">
+      <Social />
+    </div>
     <p>© 2026 ¡SABROSON! | <a href="/impressum">Impressum</a></p>
   </div>
 </footer>
@@ -16,6 +21,33 @@
     font-family: var(--font-body);
     text-transform: uppercase;
     letter-spacing: 1px;
+  }
+  .site-footer .footer-social {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .site-footer :global(.footer-social div) {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .site-footer :global(.footer-social a) {
+    margin: 0 0.4rem !important;
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  .site-footer :global(.footer-social a:hover) {
+    transform: scale(1.2) rotate(5deg);
+  }
+  .site-footer :global(.footer-social svg) {
+    width: 32px !important;
+    height: 32px !important;
+    fill: var(--sun-yellow) !important;
+    transition: fill 0.2s;
+  }
+  .site-footer :global(.footer-social a:hover svg) {
+    fill: var(--sunset-orange) !important;
   }
   .footer-content a {
     color: var(--sun-yellow);
