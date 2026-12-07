@@ -1,101 +1,32 @@
 ---
 import cachedEvents from "../data/events-cache.json";
+import {
+  API_URL,
+  TRACK_ARTIST_URL,
+  getRsvpUrl,
+  getNotifyUrl,
+  mergeEvents,
+  parseEventDate,
+  splitAndGroupEvents,
+} from "../utils/events.mjs";
 
-const ARTIST_ID = "15531328";
-const APP_ID = "5dfaa53cf2491bb0a43bacae04c58adb";
-const API_URL = `https://rest.bandsintown.com/artists/id_${ARTIST_ID}/events/?app_id=${APP_ID}&date=all`;
-
-let events = [];
-let usedCache = false;
+let events = Array.isArray(cachedEvents) ? cachedEvents : [];
 
 try {
   const response = await fetch(API_URL);
   if (response.ok) {
     const fetched = await response.json();
-    if (Array.isArray(fetched) && fetched.length > 0) {
-      events = fetched;
-    } else {
-      events = cachedEvents;
-      usedCache = true;
+    if (Array.isArray(fetched)) {
+      events = mergeEvents(events, fetched, new Date());
     }
-  } else {
-    events = cachedEvents;
-    usedCache = true;
   }
 } catch (e) {
   console.warn("Bandsintown API failed, using cached events:", e);
-  events = cachedEvents;
-  usedCache = true;
 }
-
-// Helper to format dates in German
-function parseEventDate(isoString) {
-  if (!isoString) return { year: "2026", day: "", monthShort: "", monthFull: "", dayOfWeek: "", dateFormatted: "", dateFormattedFull: "", timeFormatted: "" };
-  
-  const [datePart, timePart] = isoString.split("T");
-  const [yearStr, monthStrNum, dayStrNum] = datePart.split("-");
-  const year = yearStr;
-  const monthIdx = parseInt(monthStrNum, 10) - 1;
-  const day = parseInt(dayStrNum, 10);
-
-  const monthNamesShort = ["JAN", "FEB", "MÄR", "APR", "MAI", "JUN", "JUL", "AUG", "SEP", "OKT", "NOV", "DEZ"];
-  const monthNamesFull = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-  const dayOfWeekShort = ["SO", "MO", "DI", "MI", "DO", "FR", "SA"];
-
-  const d = new Date(parseInt(yearStr, 10), monthIdx, day);
-  const dow = dayOfWeekShort[d.getDay()];
-  const timeStr = timePart ? timePart.substring(0, 5) : "";
-
-  return {
-    year,
-    day: dayStrNum,
-    monthShort: monthNamesShort[monthIdx] || "",
-    monthFull: monthNamesFull[monthIdx] || "",
-    dayOfWeek: dow,
-    dateFormatted: `${dayStrNum}. ${monthNamesShort[monthIdx]} ${yearStr}`,
-    dateFormattedFull: `${dow}, ${dayStrNum}. ${monthNamesFull[monthIdx] || ""} ${yearStr}`,
-    timeFormatted: timeStr ? `${timeStr} Uhr` : ""
-  };
-}
-
-const allEvents = events;
 
 const now = new Date();
-
-// Filter & Sort
-const upcomingEvents = allEvents
-  .filter(e => new Date(e.datetime) >= now)
-  .sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
-
-const pastEvents = allEvents
-  .filter(e => new Date(e.datetime) < now)
-  .sort((a, b) => new Date(b.datetime) - new Date(a.datetime));
-
-// Group past events by year
-const pastEventsByYear = {};
-pastEvents.forEach(e => {
-  const year = e.datetime.split("-")[0];
-  if (!pastEventsByYear[year]) {
-    pastEventsByYear[year] = [];
-  }
-  pastEventsByYear[year].push(e);
-});
-
-const pastYears = Object.keys(pastEventsByYear).sort((a, b) => b - a);
-
-// Bandsintown CTA Links
-const TRACK_ARTIST_URL = `https://www.bandsintown.com/a/${ARTIST_ID}?came_from=267&app_id=${APP_ID}&trigger=track`;
-const PLAY_MY_CITY_URL = `https://www.bandsintown.com/a/${ARTIST_ID}?came_from=267&app_id=${APP_ID}&trigger=play_my_city`;
-
-function getRsvpUrl(event) {
-  if (!event.url) return TRACK_ARTIST_URL;
-  return event.url + (event.url.includes('?') ? '&' : '?') + 'trigger=rsvp_going';
-}
-
-function getNotifyUrl(event) {
-  if (!event.url) return TRACK_ARTIST_URL;
-  return event.url + (event.url.includes('?') ? '&' : '?') + 'trigger=notify_me';
-}
+const { upcomingEvents, pastEvents, pastEventsByYear, pastYears } = splitAndGroupEvents(events, now);
+const initialEventsJson = JSON.stringify(events).replace(/</g, "\\u003c");
 ---
 
 <section class="events-section" id="events">
@@ -111,6 +42,7 @@ function getNotifyUrl(event) {
           <h3 class="block-title">KOMMENDE AUFTRITTE</h3>
         </div>
 
+        <div id="upcoming-events-root">
         {upcomingEvents.length > 0 ? (
           <div class="upcoming-grid">
             {upcomingEvents.map(event => {
@@ -179,6 +111,7 @@ function getNotifyUrl(event) {
             </div>
           </div>
         )}
+        </div>
       </div>
 
       <!-- Past Events Block -->
@@ -187,6 +120,7 @@ function getNotifyUrl(event) {
           <h3 class="block-title">VERGANGENE AUFTRITTE</h3>
         </div>
 
+        <div id="past-events-root">
         <!-- Year Filter Tabs -->
         {pastYears.length > 0 && (
           <div class="year-filter-bar">
@@ -256,6 +190,7 @@ function getNotifyUrl(event) {
             );
           })}
         </div>
+        </div>
       </div>
 
       <!-- Bottom Action Bar (Follow CTA) -->
@@ -277,58 +212,278 @@ function getNotifyUrl(event) {
   </div>
 </section>
 
+<script type="application/json" id="events-initial-data" set:html={initialEventsJson}></script>
+
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    // Year filter tabs
-    const yearTabs = document.querySelectorAll('.year-tab');
-    const yearGroups = document.querySelectorAll('.year-group');
+  import {
+    API_URL,
+    TRACK_ARTIST_URL,
+    getRsvpUrl,
+    getNotifyUrl,
+    mergeEvents,
+    parseEventDate,
+    splitAndGroupEvents,
+  } from "../utils/events.mjs";
 
-    yearTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        const selectedYear = tab.getAttribute('data-year');
+  const SESSION_CACHE_KEY = "sabroson_bit_events_v1";
+  const SESSION_CACHE_TTL_MS = 5 * 60 * 1000;
 
-        // Update active tab styling
-        yearTabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
-        // Show/hide year groups
-        yearGroups.forEach(group => {
-          const groupYear = group.getAttribute('data-year-group');
-          const toggle = group.querySelector('.year-accordion-toggle');
-          const list = group.querySelector('.year-events-list');
+  function renderUpcomingHtml(upcomingEvents, cid) {
+    const a = cid ? ` ${cid}=""` : "";
+    if (!upcomingEvents.length) {
+      return `
+        <div class="empty-state"${a}>
+          <p class="empty-text"${a}>Im Proberaum kochen gerade neue tropische Rhythmen!</p>
+          <p class="empty-subtext"${a}>Folge uns auf Bandsintown, damit deine Hüfte sofort Bescheid weiß, wenn die nächste Fiesta steigt.</p>
+          <div class="empty-ctas"${a}>
+            <a href="${escapeHtml(TRACK_ARTIST_URL)}" target="_blank" rel="noopener noreferrer" class="btn-card btn-follow"${a}>
+              FOLGEN AUF BANDSINTOWN
+            </a>
+          </div>
+        </div>
+      `;
+    }
 
-          if (selectedYear === 'all' || selectedYear === groupYear) {
-            group.style.display = 'block';
-            if (selectedYear === groupYear) {
-              // Open this year list specifically
-              if (toggle) toggle.setAttribute('aria-expanded', 'true');
-              if (list) list.style.display = 'block';
+    const cards = upcomingEvents
+      .map((event) => {
+        const d = parseEventDate(event.datetime);
+        const hasTickets = event.offers && event.offers.length > 0 && event.offers[0].url;
+        const locationStr = [event.venue?.city, event.venue?.country].filter(Boolean).join(", ");
+        const displayTitle = event.title || event.venue?.name || "¡SABROSON! Live";
+        const streetPart = event.venue?.street_address ? ` • ${event.venue.street_address}` : "";
+
+        return `
+          <div class="upcoming-card ${event.isFake ? "fake-card" : ""}"${a}>
+            ${event.isFake ? `<div class="fake-badge"${a}>⚠️ TEST-TERMIN (UI-VORSCHAU)</div>` : ""}
+            <div class="card-inner"${a}>
+              <div class="date-box"${a}>
+                <span class="day-of-week"${a}>${escapeHtml(d.dayOfWeek)}</span>
+                <span class="day-number"${a}>${escapeHtml(d.day)}</span>
+                <span class="month-year"${a}>${escapeHtml(d.monthShort)} ${escapeHtml(d.year)}</span>
+                ${d.timeFormatted ? `<span class="time-tag"${a}>${escapeHtml(d.timeFormatted)}</span>` : ""}
+              </div>
+              <div class="details-box"${a}>
+                <h4 class="show-title"${a}>${escapeHtml(displayTitle)}</h4>
+                <div class="venue-info"${a}>
+                  ${event.title && event.venue?.name ? `<div class="venue-name"${a}>📍 ${escapeHtml(event.venue.name)}</div>` : ""}
+                  <div class="venue-address"${a}>🏢 ${escapeHtml(locationStr)}${escapeHtml(streetPart)}</div>
+                </div>
+                ${event.description ? `<p class="show-description"${a}>${escapeHtml(event.description)}</p>` : ""}
+                <div class="card-ctas"${a}>
+                  ${
+                    hasTickets
+                      ? `<a href="${escapeHtml(event.offers[0].url)}" target="_blank" rel="noopener noreferrer" class="btn-card btn-tickets"${a}>🎟️ TICKETS</a>`
+                      : `<a href="${escapeHtml(getNotifyUrl(event))}" target="_blank" rel="noopener noreferrer" class="btn-card btn-notify"${a}>🔔 ERINNERE MICH</a>`
+                  }
+                  <a href="${escapeHtml(getRsvpUrl(event))}" target="_blank" rel="noopener noreferrer" class="btn-card btn-rsvp"${a}>✏️ ZUSAGEN (RSVP)</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    return `<div class="upcoming-grid"${a}>${cards}</div>`;
+  }
+
+  function renderPastHtml(pastEvents, pastEventsByYear, pastYears, cid, activeYear = "all") {
+    const a = cid ? ` ${cid}=""` : "";
+
+    const filterBar =
+      pastYears.length > 0
+        ? `
+          <div class="year-filter-bar"${a}>
+            <button class="year-tab ${activeYear === "all" ? "active" : ""}" data-year="all"${a}>ALLE JAHRE (${pastEvents.length})</button>
+            ${pastYears
+              .map(
+                (year) =>
+                  `<button class="year-tab ${activeYear === year ? "active" : ""}" data-year="${escapeHtml(year)}"${a}>${escapeHtml(year)} (${pastEventsByYear[year].length})</button>`
+              )
+              .join("")}
+          </div>
+        `
+        : "";
+
+    const groups = pastYears
+      .map((year, idx) => {
+        const yearShows = pastEventsByYear[year];
+        const isVisible = activeYear === "all" || activeYear === year;
+        const isExpanded = activeYear === year || (activeYear === "all" && idx === 0);
+
+        const cards = yearShows
+          .map((event) => {
+            const d = parseEventDate(event.datetime);
+            const locationStr = [event.venue?.city, event.venue?.country].filter(Boolean).join(", ");
+            const displayTitle = event.title || event.venue?.name || "¡SABROSON! Live";
+
+            return `
+              <div class="past-card"${a}>
+                <div class="past-date-pill"${a}>
+                  <span class="past-date-str"${a}>${escapeHtml(d.dateFormatted)}</span>
+                  ${d.timeFormatted ? `<span class="past-time-str"${a}>${escapeHtml(d.timeFormatted)}</span>` : ""}
+                </div>
+                <div class="past-details"${a}>
+                  <h5 class="past-title"${a}>${escapeHtml(displayTitle)}</h5>
+                  <div class="past-location"${a}>
+                    ${event.title && event.venue?.name ? `<span class="past-venue"${a}>${escapeHtml(event.venue.name)} • </span>` : ""}
+                    <span class="past-city"${a}>${escapeHtml(locationStr)}</span>
+                    ${event.venue?.street_address ? `<span class="past-street"${a}> (${escapeHtml(event.venue.street_address)})</span>` : ""}
+                  </div>
+                  ${event.description ? `<p class="past-desc"${a}>${escapeHtml(event.description)}</p>` : ""}
+                </div>
+                <div class="past-actions"${a}>
+                  ${
+                    event.url
+                      ? `<a href="${escapeHtml(event.url)}" target="_blank" rel="noopener noreferrer" class="btn-past-link"${a} title="Auf Bandsintown ansehen">BANDSINTOWN ↗</a>`
+                      : ""
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        return `
+          <div class="year-group" data-year-group="${escapeHtml(year)}" style="display: ${isVisible ? "block" : "none"};"${a}>
+            <button class="year-accordion-toggle" aria-expanded="${isExpanded ? "true" : "false"}"${a}>
+              <span class="year-title"${a}>
+                <span class="year-number"${a}>${escapeHtml(year)}</span>
+              </span>
+              <span class="toggle-icon"${a}>▼</span>
+            </button>
+            <div class="year-events-list" style="display: ${isExpanded ? "block" : "none"};"${a}>
+              ${cards}
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    return `
+      ${filterBar}
+      <div class="past-years-container"${a}>${groups}</div>
+    `;
+  }
+
+  async function fetchLiveEvents() {
+    try {
+      const cachedRaw = sessionStorage.getItem(SESSION_CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && Array.isArray(cached.data) && Date.now() - cached.timestamp < SESSION_CACHE_TTL_MS) {
+          return cached.data;
+        }
+      }
+    } catch {
+      // Ignore sessionStorage errors
+    }
+
+    const response = await fetch(API_URL);
+    if (!response.ok) {
+      throw new Error(`Bandsintown API returned ${response.status}`);
+    }
+    const data = await response.json();
+    if (!Array.isArray(data)) {
+      throw new Error("Bandsintown API did not return an array");
+    }
+
+    try {
+      sessionStorage.setItem(
+        SESSION_CACHE_KEY,
+        JSON.stringify({ timestamp: Date.now(), data })
+      );
+    } catch {
+      // Ignore sessionStorage quota/privacy errors
+    }
+
+    return data;
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const pastRoot = document.getElementById("past-events-root");
+    const upcomingRoot = document.getElementById("upcoming-events-root");
+    const container = document.querySelector(".events-container");
+    const cidAttr = container?.getAttributeNames().find((n) => n.startsWith("data-astro-cid-")) || "";
+
+    let activeYear = "all";
+
+    // Event delegation for year tabs and accordions
+    pastRoot?.addEventListener("click", (e) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+
+      const tab = target.closest(".year-tab");
+      if (tab) {
+        activeYear = tab.getAttribute("data-year") || "all";
+        const yearTabs = pastRoot.querySelectorAll(".year-tab");
+        const yearGroups = pastRoot.querySelectorAll(".year-group");
+
+        yearTabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+
+        yearGroups.forEach((group) => {
+          const groupYear = group.getAttribute("data-year-group");
+          const toggle = group.querySelector(".year-accordion-toggle");
+          const list = group.querySelector(".year-events-list");
+
+          if (activeYear === "all" || activeYear === groupYear) {
+            group.style.display = "block";
+            if (activeYear === groupYear) {
+              if (toggle) toggle.setAttribute("aria-expanded", "true");
+              if (list) list.style.display = "block";
             }
           } else {
-            group.style.display = 'none';
+            group.style.display = "none";
           }
         });
-      });
+        return;
+      }
+
+      const toggle = target.closest(".year-accordion-toggle");
+      if (toggle) {
+        const group = toggle.closest(".year-group");
+        const list = group?.querySelector(".year-events-list");
+        const isExpanded = toggle.getAttribute("aria-expanded") === "true";
+
+        toggle.setAttribute("aria-expanded", isExpanded ? "false" : "true");
+        if (list) list.style.display = isExpanded ? "none" : "block";
+      }
     });
 
-    // Accordion toggle
-    const accordionToggles = document.querySelectorAll('.year-accordion-toggle');
+    // Load initial embedded events and merge live Bandsintown data
+    const initialEl = document.getElementById("events-initial-data");
+    if (!initialEl || !upcomingRoot || !pastRoot) return;
 
-    accordionToggles.forEach(toggle => {
-      toggle.addEventListener('click', () => {
-        const group = toggle.closest('.year-group');
-        const list = group?.querySelector('.year-events-list');
-        const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+    let initialEvents = [];
+    try {
+      initialEvents = JSON.parse(initialEl.textContent || "[]");
+    } catch {
+      return;
+    }
 
-        if (isExpanded) {
-          toggle.setAttribute('aria-expanded', 'false');
-          if (list) list.style.display = 'none';
-        } else {
-          toggle.setAttribute('aria-expanded', 'true');
-          if (list) list.style.display = 'block';
-        }
-      });
-    });
+    let liveFetched = null;
+    try {
+      liveFetched = await fetchLiveEvents();
+    } catch (err) {
+      console.warn("Live Bandsintown fetch failed, keeping archived events:", err);
+    }
+
+    const now = new Date();
+    const merged = liveFetched ? mergeEvents(initialEvents, liveFetched, now) : initialEvents;
+    const { upcomingEvents, pastEvents, pastEventsByYear, pastYears } = splitAndGroupEvents(merged, now);
+
+    upcomingRoot.innerHTML = renderUpcomingHtml(upcomingEvents, cidAttr);
+    pastRoot.innerHTML = renderPastHtml(pastEvents, pastEventsByYear, pastYears, cidAttr, activeYear);
   });
 </script>
 
