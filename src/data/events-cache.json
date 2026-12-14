@@ -608,6 +608,38 @@
     }
   },
   {
+    "artist": {
+      "artist_optin_show_phone_number": false,
+      "facebook_page_url": "",
+      "id": "15531328",
+      "image_url": "https://photos.bandsintown.com/large/25836555.jpeg",
+      "links": [
+        {
+          "type": "website",
+          "url": "https://www.sabroson.at"
+        },
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/sabroson_linz"
+        },
+        {
+          "type": "youtube",
+          "url": "https://www.youtube.com/@Sabroson_Linz"
+        }
+      ],
+      "mbid": "",
+      "name": "¡SABROSON!",
+      "options": {
+        "display_listen_unit": false
+      },
+      "show_multi_ticket": true,
+      "support_url": "",
+      "thumb_url": "https://photos.bandsintown.com/thumb/25836555.jpeg",
+      "tracker_count": 16,
+      "tracking": [],
+      "upcoming_event_count": 0,
+      "url": "https://www.bandsintown.com/a/15531328?came_from=267&app_id=5dfaa53cf2491bb0a43bacae04c58adb"
+    },
     "artist_id": "15531328",
     "bandsintown_plus": false,
     "datetime": "2026-01-16T20:00:00",
@@ -847,48 +879,16 @@
     }
   },
   {
-    "artist": {
-      "artist_optin_show_phone_number": false,
-      "facebook_page_url": "",
-      "id": "15531328",
-      "image_url": "https://photos.bandsintown.com/large/25836555.jpeg",
-      "links": [
-        {
-          "type": "website",
-          "url": "https://www.sabroson.at"
-        },
-        {
-          "type": "instagram",
-          "url": "https://www.instagram.com/sabroson_linz"
-        },
-        {
-          "type": "youtube",
-          "url": "https://www.youtube.com/@Sabroson_Linz"
-        }
-      ],
-      "mbid": "",
-      "name": "¡SABROSON!",
-      "options": {
-        "display_listen_unit": false
-      },
-      "show_multi_ticket": true,
-      "support_url": "",
-      "thumb_url": "https://photos.bandsintown.com/thumb/25836555.jpeg",
-      "tracker_count": 16,
-      "tracking": [],
-      "upcoming_event_count": 1,
-      "url": "https://www.bandsintown.com/a/15531328?came_from=267&app_id=5dfaa53cf2491bb0a43bacae04c58adb"
-    },
     "artist_id": "15531328",
     "bandsintown_plus": false,
     "datetime": "2026-12-12T21:00:00",
-    "datetime_display_rule": "datetime",
+    "datetime_display_rule": "date",
     "description": "Am 12.12. gibt's was auf die Zwölf und wir schreiben Geschichte, indem wir einen Satz mit drei Artikeln formulieren: Dos' die da Rhythmus hoit!",
-    "ends_at": "2026-12-12T23:00:00",
+    "ends_at": "",
     "festival_datetime_display_rule": "",
     "festival_end_date": "",
     "festival_start_date": "",
-    "free": true,
+    "free": false,
     "id": "109059973",
     "lineup": [
       "¡SABROSON!"
@@ -897,14 +897,14 @@
     "on_sale_datetime": "",
     "presale": "",
     "sold_out": false,
-    "starts_at": "2026-12-12T21:00:00",
+    "starts_at": "",
     "title": "",
     "url": "https://www.bandsintown.com/e/109059973?app_id=5dfaa53cf2491bb0a43bacae04c58adb&came_from=267&utm_medium=api&utm_source=public_api&utm_campaign=event",
     "venue": {
       "city": "Vienna",
       "country": "Austria",
       "latitude": "48.20849",
-      "location": "Vienna, Austria",
+      "location": "",
       "longitude": "16.37208",
       "name": "Frau Meyer",
       "postal_code": "1010",
